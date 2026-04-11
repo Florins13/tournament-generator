@@ -4,7 +4,6 @@ import com.ctw.ffn131330.base.BaseRepository;
 import com.ctw.ffn131330.base.BaseService;
 import com.ctw.ffn131330.genericTournament.payload.CreateGenericTournamentDTO;
 import com.ctw.ffn131330.genericTournament.payload.GenericTournamentDTO;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,8 +14,11 @@ import java.util.stream.Collectors;
 @Service
 public class GenericTournamentService extends BaseService<GenerateTournament> {
 
-    @Autowired
-    GenericTournamentRepository genericTournamentRepository;
+    private final GenericTournamentRepository genericTournamentRepository;
+
+    public GenericTournamentService(GenericTournamentRepository genericTournamentRepository) {
+        this.genericTournamentRepository = genericTournamentRepository;
+    }
     @Override
     public BaseRepository<GenerateTournament> getRepository() {
         return genericTournamentRepository;

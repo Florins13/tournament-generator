@@ -1,6 +1,5 @@
 package com.ctw.ffn131330.tournament;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,8 +13,11 @@ import java.util.List;
 @RequestMapping("/tournament")
 public class TournamentController {
 
-    @Autowired
-    TournamentService tournamentService;
+    private final TournamentService tournamentService;
+
+    public TournamentController(TournamentService tournamentService) {
+        this.tournamentService = tournamentService;
+    }
 
 
     @PostMapping("/create")

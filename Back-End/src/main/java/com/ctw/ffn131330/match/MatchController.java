@@ -2,7 +2,6 @@ package com.ctw.ffn131330.match;
 
 import com.ctw.ffn131330.match.payload.CreateMatchPayload;
 import com.ctw.ffn131330.user.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,11 +16,13 @@ import java.util.List;
 @RequestMapping("/match")
 public class MatchController {
 
-    @Autowired
-    MatchService matchService;
+    private final MatchService matchService;
+    private final UserService userService;
 
-    @Autowired
-    UserService userService;
+    public MatchController(MatchService matchService, UserService userService) {
+        this.matchService = matchService;
+        this.userService = userService;
+    }
 
     @PostMapping("/create")
     public Match createMatch(@RequestBody CreateMatchPayload newMatch) {

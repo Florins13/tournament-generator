@@ -2,7 +2,6 @@ package com.ctw.ffn131330.genericTournament;
 
 import com.ctw.ffn131330.genericTournament.payload.CreateGenericTournamentDTO;
 import com.ctw.ffn131330.genericTournament.payload.GenericTournamentDTO;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -12,8 +11,11 @@ import java.util.List;
 @RequestMapping("/genericTournament")
 public class GenericTournamentController {
 
-    @Autowired
-    GenericTournamentService genericTournamentService;
+    private final GenericTournamentService genericTournamentService;
+
+    public GenericTournamentController(GenericTournamentService genericTournamentService) {
+        this.genericTournamentService = genericTournamentService;
+    }
 
 
     @PostMapping("/createSinglePlayers")

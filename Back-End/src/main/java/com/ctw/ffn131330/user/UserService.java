@@ -7,7 +7,6 @@ import com.ctw.ffn131330.login.Login;
 import com.ctw.ffn131330.match.Match;
 import com.ctw.ffn131330.scoreStats.ScoreStats;
 import com.ctw.ffn131330.utils.UserAuthDetails;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,14 +27,16 @@ import java.util.List;
 public class UserService extends BaseService<User> implements UserDetailsService {
 
     private final static String USER_NOT_FOUND = "username %s not found!";
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
 
     @PersistenceContext
     private EntityManager em;
+
+    public UserService(PasswordEncoder passwordEncoder, UserRepository userRepository) {
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
+    }
 
     @Override
     public BaseRepository<User> getRepository() {

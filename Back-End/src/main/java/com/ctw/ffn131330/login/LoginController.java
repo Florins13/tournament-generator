@@ -4,7 +4,6 @@ import com.ctw.ffn131330.security.jwt.JwtTokenUtil;
 import com.ctw.ffn131330.user.User;
 import com.ctw.ffn131330.user.UserService;
 import com.ctw.ffn131330.utils.UserAuthDetails;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,17 +17,18 @@ import jakarta.validation.Valid;
 @RequestMapping("/login")
 public class LoginController {
 
-    @Autowired
-    LoginService loginService;
+    private final LoginService loginService;
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenUtil jwtTokenUtil;
+    private final UserService userService;
 
-    @Autowired
-    AuthenticationManager authenticationManager;
-
-    @Autowired
-    JwtTokenUtil jwtTokenUtil;
-
-    @Autowired
-    UserService userService;
+    public LoginController(LoginService loginService, AuthenticationManager authenticationManager,
+                           JwtTokenUtil jwtTokenUtil, UserService userService) {
+        this.loginService = loginService;
+        this.authenticationManager = authenticationManager;
+        this.jwtTokenUtil = jwtTokenUtil;
+        this.userService = userService;
+    }
 
 
 

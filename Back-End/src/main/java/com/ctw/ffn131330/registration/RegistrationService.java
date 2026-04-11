@@ -3,17 +3,18 @@ package com.ctw.ffn131330.registration;
 import com.ctw.ffn131330.user.User;
 import com.ctw.ffn131330.user.UserRole;
 import com.ctw.ffn131330.user.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RegistrationService {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final EmailValidator emailValidator;
 
-    @Autowired
-    private EmailValidator emailValidator;
+    public RegistrationService(UserService userService, EmailValidator emailValidator) {
+        this.userService = userService;
+        this.emailValidator = emailValidator;
+    }
 
     public String register(RegistrationRequest req) throws Exception {
         boolean isValidEmail = emailValidator.test(req.getEmail());
