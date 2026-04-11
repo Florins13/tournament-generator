@@ -3,7 +3,7 @@ package com.ctw.ffn131330.genericTournament;
 import com.ctw.ffn131330.base.BaseEntity;
 import com.ctw.ffn131330.game.GameType;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 

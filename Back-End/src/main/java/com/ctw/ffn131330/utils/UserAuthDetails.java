@@ -3,8 +3,8 @@ package com.ctw.ffn131330.utils;
 import com.ctw.ffn131330.user.User;
 import com.ctw.ffn131330.user.UserRole;
 
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 public class UserAuthDetails {
     private String name;

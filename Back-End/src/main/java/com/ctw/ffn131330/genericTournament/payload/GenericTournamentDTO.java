@@ -5,8 +5,8 @@ import com.ctw.ffn131330.genericTournament.GenerateTournament;
 import com.ctw.ffn131330.genericTournament.GenericMatch;
 import com.ctw.ffn131330.genericTournament.Phase;
 
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import java.util.List;
 import java.util.stream.Collectors;
 

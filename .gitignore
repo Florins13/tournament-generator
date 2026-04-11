@@ -80,3 +80,6 @@ build/
 # System Files
 /Front-End/.DS_Store
 /Front-End/Thumbs.db
+
+### H2 dev database ###
+Back-End/data/
