@@ -1,8 +1,15 @@
 package com.ctw.ffn131330.user;
 
-import com.ctw.ffn131330.match.Match;
+import com.ctw.ffn131330.user.payload.CreateUserRequest;
+import com.ctw.ffn131330.user.payload.MatchSummaryResponse;
+import com.ctw.ffn131330.user.payload.UpdateUserRequest;
+import com.ctw.ffn131330.user.payload.UserResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/v1/users")
 public class UserController {
 
     private final UserService userService;
@@ -21,43 +28,34 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping ("")
-    public String getIndex(){
-        return "Welcome to Side project!";
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> listUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
     }
 
-    @PostMapping("/save")
-    public User saveUser(@RequestBody User user){
-        return userService.save(user);
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    @PostMapping ("/saveDefault")
-    public void saveDefault(){
-        userService.saveDefault();
+    @PostMapping
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
     }
 
-    @PostMapping("/saveUser5char")
-    public User saveUser5char(@RequestBody User user) {
-        return userService.check5chars(user);
+    @PatchMapping("/{id}")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
+        return ResponseEntity.ok(userService.updateUser(id, request));
     }
 
-    @GetMapping ("/getById/{id}")
-    public User getUserById(@PathVariable Long id){
-        return userService.getById(id);
-    }
-
-    @GetMapping ("/getAll")
-    public List<User> getAllUsers(){
-        return userService.getAll();
-    }
-
-    @DeleteMapping ("/deleteById/{id}")
-    public void deleteUserById(@PathVariable Long id){
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/getMatches/{userId}")
-    public List<Match> getMatches(@PathVariable Long userId){
-        return userService.getMatchByUsrId(userId);
+    @GetMapping("/{id}/matches")
+    public ResponseEntity<List<MatchSummaryResponse>> getUserMatches(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getUserMatches(id));
     }
 }

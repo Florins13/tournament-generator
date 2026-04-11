@@ -1,8 +1,9 @@
 package com.ctw.ffn131330.IntegrationTests.UserInt;
 
 import com.ctw.ffn131330.TestUtils.UserUtils;
-import com.ctw.ffn131330.user.User;
 import com.ctw.ffn131330.user.UserController;
+import com.ctw.ffn131330.user.payload.UserResponse;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,7 +14,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,49 +36,50 @@ public class UserTests {
     private final UserUtils userUtils = new UserUtils();
 
     @Test
-    public void saveUser(){
+    @DisplayName("UserController should be initialized")
+    public void controllerLoads() {
         assertThat(userController).isNotNull();
     }
 
     @Test
-    public void itShouldReturnUserId(){
-        User saved = this.userController.saveUser(userUtils.mockUser());
-        assertThat(this.userController.getUserById(saved.getId()).getId()).isEqualTo(saved.getId());
+    @DisplayName("Should return the correct id for a created user")
+    public void itShouldReturnUserId() {
+        UserResponse saved = userController.createUser(userUtils.mockCreateUserRequest()).getBody();
+        assertThat(userController.getUser(saved.id()).getBody().id()).isEqualTo(saved.id());
     }
 
     @Test
-    public void itShouldGetUserName(){
-        User saved = this.userController.saveUser(userUtils.mockUser());
-        assertThat(this.userController.getUserById(saved.getId()).getName()).isEqualTo("userone");
+    @DisplayName("Should return the correct name for a created user")
+    public void itShouldGetUserName() {
+        UserResponse saved = userController.createUser(userUtils.mockCreateUserRequest()).getBody();
+        assertThat(userController.getUser(saved.id()).getBody().name()).isEqualTo("userone");
     }
 
     @Test
-    public void itShouldDeleteOneUser(){
-        User saved = this.userController.saveUser(userUtils.mockUser());
-        this.userController.deleteUserById(saved.getId());
-        assertThat(this.userController.getAllUsers()).isEmpty();
+    @DisplayName("Should delete a user and return an empty list")
+    public void itShouldDeleteOneUser() {
+        UserResponse saved = userController.createUser(userUtils.mockCreateUserRequest()).getBody();
+        userController.deleteUser(saved.id());
+        assertThat(userController.listUsers().getBody()).isEmpty();
     }
 
     @Test
-    public void shouldReturnDefaultMessage() throws Exception {
-        this.mockMvc.perform(get("/user").with(user("testuser"))).andDo(print()).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Welcome to Side project!")));
-    }
-
-    @Test
+    @DisplayName("GET /api/v1/users should return an empty list when no users exist")
     public void shouldReturnEmptyList() throws Exception {
-        this.mockMvc.perform(get("/user/getAll").with(user("testuser")).accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk()).andExpect(content().json("[]"));
+        mockMvc.perform(get("/api/v1/users").with(user("testuser")).accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test
+    @DisplayName("POST /api/v1/users should create a user and return 201")
     public void shouldAddUserByJson() throws Exception {
-        this.mockMvc.perform(post("/user/save")
+        mockMvc.perform(post("/api/v1/users")
                 .with(user("testuser"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .content(userUtils.json))
-                .andExpect(status().isOk());
+                .andDo(print())
+                .andExpect(status().isCreated());
     }
-
 }

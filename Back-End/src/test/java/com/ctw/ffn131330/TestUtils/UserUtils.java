@@ -1,20 +1,21 @@
 package com.ctw.ffn131330.TestUtils;
 
-import com.ctw.ffn131330.user.User;
 import com.ctw.ffn131330.user.UserRole;
+import com.ctw.ffn131330.user.payload.CreateUserRequest;
 
 public class UserUtils {
 
-    public String json = "{\n" +
-            "\"name\": \"alaska\",\n" +
-            "\"userName\": \"alaskaUser\",\n" +
-            "\"password\": \"pass123\",\n" +
-            "\"email\": \"alaska@test.com\"\n" +
-            "}";
+    public String json = """
+            {
+              "name": "alaska",
+              "username": "alaskaUser",
+              "password": "pass123",
+              "email": "alaska@test.com",
+              "userRole": "USER"
+            }
+            """;
 
-    public User mockUser(){
-        User userOne = new User("mockuser", "pass123", "mock@test.com", UserRole.USER);
-        userOne.setName("userone");
-        return userOne;
+    public CreateUserRequest mockCreateUserRequest() {
+        return new CreateUserRequest("userone", "mockuser", "pass123", "mock@test.com", UserRole.USER);
     }
 }
