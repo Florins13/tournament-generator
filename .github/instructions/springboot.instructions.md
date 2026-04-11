@@ -37,7 +37,7 @@ This project uses:
 Follow the standard layered pattern per feature package:
 
 ```
-com.ctw.ffn131330.tournament/
+com.tournament.tournament/
 ├── Tournament.java              // Entity
 ├── TournamentRepository.java    // Data access
 ├── TournamentService.java       // Business logic

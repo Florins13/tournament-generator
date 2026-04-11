@@ -13,10 +13,10 @@
         <version>4.0.5</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.ctw</groupId>
-    <artifactId>ffn131330</artifactId>
+    <groupId>com.tournament</groupId>
+    <artifactId>tournament-generator</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>ffn131330</name>
+    <name>tournament-generator</name>
     <description>Demo project for Spring Boot</description>
 
 </project>

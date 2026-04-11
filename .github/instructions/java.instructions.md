@@ -52,7 +52,7 @@ applyTo: "**/*.java"
 | Method          | camelCase, verb            | `calculateScore`, `findById`  |
 | Variable        | camelCase, meaningful      | `activeMatches`               |
 | Constant        | UPPER_SNAKE_CASE           | `MAX_TEAM_SIZE`               |
-| Package         | lowercase, dot-separated   | `com.ctw.ffn131330.tournament`|
+| Package         | lowercase, dot-separated   | `com.tournament.tournament`|
 | Enum value      | UPPER_SNAKE_CASE           | `IN_PROGRESS`                 |
 | Generic type    | Single uppercase letter    | `<T>`, `<E>`                  |
 
