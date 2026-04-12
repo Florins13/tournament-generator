@@ -98,10 +98,6 @@ public class User extends BaseEntity implements UserDetails {
         return this.enabled;
     }
 
-    public User(String name) {
-        this.name = name;
-    }
-
     public String getEmail() {
         return email;
     }

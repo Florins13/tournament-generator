@@ -42,6 +42,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/login", "/login/**").permitAll()
                         .requestMatchers("/registration", "/registration/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/legumes", "/legumes/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 )
