@@ -1,6 +1,6 @@
 # Tournament Generator
 
-A full-stack web application for creating and managing tournaments between players. Built with Spring Boot on the back end and a JavaScript front end.
+A full-stack web application for creating and managing tournaments between players. Built with Spring Boot and Angular.
 
 ---
 
@@ -16,13 +16,13 @@ A full-stack web application for creating and managing tournaments between playe
 
 ## Tech Stack
 
-| Layer      | Technology                                                    |
-|------------|---------------------------------------------------------------|
-| Back end   | Java 17, Spring Boot 4, Spring Security, Spring Data JPA      |
-| Database   | MySQL (production), H2 (development/testing)                  |
-| Auth       | JWT (jjwt 0.13)                                               |
-| Build      | Maven                                                         |
-| Front end  | JavaScript (separate module)                                  |
+| Layer      | Technology                                               |
+|------------|----------------------------------------------------------|
+| Back end   | Java 17, Spring Boot 4, Spring Security, Spring Data JPA |
+| Database   | MySQL, H2 (development/testing)                          |
+| Auth       | JWT (jjwt 0.13)                                          |
+| Build      | Maven                                                    |
+| Front end  | Angular                                                  |
 
 ---
 
@@ -132,6 +132,8 @@ All endpoints except `/registration` and `/login` require a valid JWT token in t
 
 ### Generic Tournament (multi-phase) `/genericTournament`
 
+Represents a full bracket tournament with multiple phases. Each phase contains a list of matches (GenericMatch) between teams. The tournament advances through phases as results are recorded.
+
 | Method | Path                                    | Body                          | Description                                 |
 |--------|-----------------------------------------|-------------------------------|---------------------------------------------|
 | POST   | `/genericTournament/createSinglePlayers`| `CreateGenericTournamentDTO`  | Generate a full multi-phase tournament      |
@@ -168,7 +170,5 @@ All endpoints except `/registration` and `/login` require a valid JWT token in t
 | scoreTeamTwo   | Integer | Score for team two                       |
 | numberWinnerTeam | Integer | Winning team number (1 or 2)           |
 
-### Generic Tournament
-Represents a full bracket tournament with multiple phases. Each phase contains a list of matches (GenericMatch) between teams. The tournament advances through phases as results are recorded.
 
 
