@@ -27,6 +27,7 @@ import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService extends BaseService<User> implements UserDetailsService {
@@ -105,31 +106,15 @@ public class UserService extends BaseService<User> implements UserDetailsService
     }
 
     public void saveDefault() {
-        User a = new User();
-        a.setName("fatih");
-        a.setUserName("fatihM");
-        User b = new User();
-        b.setName("nuno");
-        b.setUserName("nunoR");
         User c = new User();
-        c.setName("johny");
-        c.setUserName("johnyB");
-        c.setPassword(passwordEncoder.encode("randomPassword"));
+        c.setName("test");
+        c.setUserName("test user");
+        c.setPassword(passwordEncoder.encode("1234"));
         c.setUserRole(UserRole.ADMIN);
         User d = new User();
-        d.setName("florin");
-        d.setUserName("florinS");
-        userRepository.saveAll(Arrays.asList(a, b, c, d));
-    }
-
-    public User check5chars(User usr) {
-        if (usr.getName().length() < 5) {
-            return userRepository.save(usr);
-        } else if (usr.getName().length() < 6) {
-            throw new GenericException.UserExceptions("USer lower then 5 char");
-        } else if (usr.getName().length() == 7) {
-            throw new RuntimeException("This is runtime");
-        } else throw new GenericException.TestException("Test exception message");
+        d.setName("ze");
+        d.setUserName("ze");
+        userRepository.saveAll(Arrays.asList(c, d));
     }
 
     public User getUserByUserName(String username) {
@@ -148,7 +133,7 @@ public class UserService extends BaseService<User> implements UserDetailsService
 
     public UserAuthDetails getAuthenticatedUser(Login loginCredentials, String token) {
         User user = checkPassword(loginCredentials.getUsername(), loginCredentials.getPassword());
-        return new UserAuthDetails(user, SecurityContextHolder.getContext().getAuthentication().isAuthenticated(), token);
+        return new UserAuthDetails(user, Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).isAuthenticated(), token);
     }
 
     @Override

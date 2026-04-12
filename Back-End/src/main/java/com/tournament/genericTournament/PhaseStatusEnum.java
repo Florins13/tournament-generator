@@ -4,5 +4,4 @@ public enum PhaseStatusEnum {
     WAITING,
     IN_PROGRESS,
     DONE
-
 }
