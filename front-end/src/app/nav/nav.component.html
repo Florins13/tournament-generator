@@ -1,6 +1,17 @@
-<nav class="item-nav">
-  <div class="content-nav button-group-nav">
-    <button><a routerLink="new-tournament">New</a></button>
-    <button><a routerLink="view">View</a></button>
+<nav class="term-nav">
+  <div class="term-nav__section">
+    <div class="term-nav__section-title">// NAVIGATION</div>
+    <a class="term-nav__item" routerLink="new-tournament" routerLinkActive="active">
+      <span class="nav-icon">▶</span>
+      <span>NEW_TOURNAMENT</span>
+    </a>
+    <a class="term-nav__item" routerLink="view" routerLinkActive="active">
+      <span class="nav-icon">▶</span>
+      <span>VIEW_ALL</span>
+    </a>
+  </div>
+  <div class="term-nav__footer">
+    <span>// TOURNAMENT.GEN</span>
+    <span>v1.0.0</span>
   </div>
 </nav>

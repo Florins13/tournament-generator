@@ -1,26 +1,64 @@
 @use "styles" as *
-@use "app/app.component" as *
 
-.item-nav
+.term-nav
   height: 100vh
+  background: $bg-panel
+  border-right: 1px solid $border
+  display: flex
+  flex-direction: column
+  padding: 16px 0
 
-.content-nav
+  &__section
+    flex: 1
+    padding: 0 16px
+
+  &__section-title
+    color: $dim
+    font-size: 9px
+    letter-spacing: 3px
+    text-transform: uppercase
+    padding: 16px 8px 12px
+    border-bottom: 1px solid rgba($border, 0.5)
+    margin-bottom: 8px
+
+  &__item
     display: flex
     align-items: center
-    flex-direction: column
-    justify-content: space-around
-    height: 300px
-
-.button-group-nav > button
-    color: indianred
-
-a
+    gap: 10px
+    padding: 10px 8px
+    color: $dim
     text-decoration: none
-    decoration: none
-    color: $White
-    &:visited
-        text-decoration: none
-        decoration: none
-        color: $White
+    font-size: 11px
+    letter-spacing: 1px
+    text-transform: uppercase
+    cursor: pointer
+    transition: color 0.15s, background 0.15s
+    border-left: 2px solid transparent
+
+    .nav-icon
+      font-size: 8px
+      transition: color 0.15s
+
     &:hover
-        color: $Navy-Blue
+      color: $cyan
+      background: rgba($cyan, 0.04)
+      border-left-color: rgba($cyan, 0.3)
+      .nav-icon
+        color: $cyan
+
+    &.active
+      color: $green
+      border-left-color: $green
+      .nav-icon
+        color: $green
+        +glow($green)
+
+  &__footer
+    padding: 16px
+    border-top: 1px solid $border
+    display: flex
+    flex-direction: column
+    gap: 4px
+    color: $dim
+    font-size: 9px
+    letter-spacing: 2px

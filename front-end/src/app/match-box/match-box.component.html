@@ -1,10 +1,13 @@
 <div class="match-box">
-  <div class="match-box__results">
-    <div style="min-width: 75px">{{ game().playerOne ?? "TBD" }}</div>
-    <input [disabled]="game().complete" class="result-input" type="number" [(ngModel)]="game().resultOne" (blur)="checkIsMatchComplete(game())" />
+  <div class="match-box__row">
+    <span class="match-box__player">{{ game().playerOne ?? 'TBD' }}</span>
+    <input class="match-box__score" [disabled]="game().complete" type="number"
+           [(ngModel)]="game().resultOne" (blur)="checkIsMatchComplete(game())" />
   </div>
-  <div class="match-box__results">
-    <div style="min-width: 75px">{{ game().playerTwo ?? "TBD" }}</div>
-    <input [disabled]="game().complete" class="result-input" type="number" [(ngModel)]="game().resultTwo" (blur)="checkIsMatchComplete(game())" />
+  <div class="match-box__divider"></div>
+  <div class="match-box__row">
+    <span class="match-box__player">{{ game().playerTwo ?? 'TBD' }}</span>
+    <input class="match-box__score" [disabled]="game().complete" type="number"
+           [(ngModel)]="game().resultTwo" (blur)="checkIsMatchComplete(game())" />
   </div>
 </div>

@@ -1,16 +1,45 @@
-<div>
-  <input type="text" placeholder="Player name" [(ngModel)]="player" />
-  <button (click)="addPlayer()">+</button>
-  @for (p of cgt.listOfPlayers; track p) {
-    <p>{{ p }}</p>
-  }
-  <button (click)="createTournament()">Create</button>
+<div class="new-tnm">
+  <div class="new-tnm__header">
+    <span class="prompt">$</span>
+    <span class="cmd">create</span>
+    <span class="path">--type {{ cgt.gameType }}</span>
+  </div>
+
+  <div class="new-tnm__section">
+    <div class="section-label">// ADD PLAYERS</div>
+    <div class="player-input-row">
+      <span class="input-prefix">▶</span>
+      <input class="term-inline-input" type="text" placeholder="player name"
+             [(ngModel)]="player" (keyup.enter)="addPlayer()" />
+      <button class="term-inline-btn" (click)="addPlayer()">[ ADD ]</button>
+    </div>
+
+    @if (cgt.listOfPlayers.length > 0) {
+      <div class="player-list">
+        @for (p of cgt.listOfPlayers; track p; let i = $index) {
+          <span class="player-tag">
+            <span class="player-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span>{{ p }}</span>
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="new-tnm__actions">
+    <button class="term-create-btn" (click)="createTournament()">
+      [ GENERATE_TOURNAMENT ]
+    </button>
+  </div>
 
   @if (newTournament(); as nt) {
-    <div class="tournament">
-      @for (match of nt.matches; track match.id) {
-        <app-match-box [game]="match" />
-      }
+    <div class="new-tnm__section">
+      <div class="section-label">// GENERATED MATCHES</div>
+      <div class="matches-grid">
+        @for (match of nt.matches; track match.id) {
+          <app-match-box [game]="match" />
+        }
+      </div>
     </div>
   }
 </div>

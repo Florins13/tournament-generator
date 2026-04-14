@@ -1,48 +1,61 @@
 <div class="login">
-  <form [formGroup]="registerForm" (ngSubmit)="onAttemptRegister()">
-    <div class="formClass fontTextStyle">
-      <img src="assets/CTWlogo.png" class="responsive selfAlign" alt="Logo" />
+  <form class="term-panel" [formGroup]="registerForm" (ngSubmit)="onAttemptRegister()">
+    <div class="term-panel-header">
+      <div class="term-title">CREATE ACCOUNT</div>
+      <div class="term-subtitle">// register new system user</div>
+    </div>
 
-      <input class="labelsMargin" type="text" placeholder="Username" formControlName="username" required />
+    <div class="term-field">
+      <label class="term-label" for="reg-username">USERNAME</label>
+      <input id="reg-username" class="term-input" type="text"
+             placeholder="choose a username" formControlName="username" />
       @if (registerForm.controls.username.touched && registerForm.controls.username.invalid) {
-        <div style="color: red">
-          @if (registerForm.controls.username.errors?.['required']) {
-            <div>Username is required.</div>
-          }
+        <div class="term-error">
+          @if (registerForm.controls.username.errors?.['required']) { USERNAME_REQUIRED }
         </div>
       }
+    </div>
 
-      <input class="labelsMargin" type="text" placeholder="Email" formControlName="email" required />
+    <div class="term-field">
+      <label class="term-label" for="reg-email">EMAIL</label>
+      <input id="reg-email" class="term-input" type="text"
+             placeholder="user@domain.com" formControlName="email" />
       @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
-        <div style="color: red">
-          @if (registerForm.controls.email.errors?.['required']) {
-            <div>Email is required.</div>
-          }
+        <div class="term-error">
+          @if (registerForm.controls.email.errors?.['required']) { EMAIL_REQUIRED }
         </div>
       }
+    </div>
 
-      <input class="labelsMargin" type="password" placeholder="Password" formControlName="password" required />
+    <div class="term-field">
+      <label class="term-label" for="reg-password">PASSWORD</label>
+      <input id="reg-password" class="term-input" type="password"
+             placeholder="••••••••" formControlName="password" />
       @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
-        <div style="color: red">
-          @if (registerForm.controls.password.errors?.['required']) {
-            <div>Password is required.</div>
-          }
+        <div class="term-error">
+          @if (registerForm.controls.password.errors?.['required']) { PASSWORD_REQUIRED }
         </div>
       }
+    </div>
 
-      <input class="labelsMargin" type="password" placeholder="Repeat password" formControlName="confirmPassword" required />
+    <div class="term-field">
+      <label class="term-label" for="reg-confirm">CONFIRM PASSWORD</label>
+      <input id="reg-confirm" class="term-input" type="password"
+             placeholder="••••••••" formControlName="confirmPassword" />
       @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.invalid) {
-        <div style="color: red">
-          @if (registerForm.controls.confirmPassword.errors?.['required']) {
-            <div>Confirm password is required.</div>
-          }
-          @if (registerForm.controls.confirmPassword.errors?.['confirmedValidator']) {
-            <div>Password must match.</div>
-          }
+        <div class="term-error">
+          @if (registerForm.controls.confirmPassword.errors?.['required']) { CONFIRM_PASSWORD_REQUIRED }
+          @if (registerForm.controls.confirmPassword.errors?.['confirmedValidator']) { PASSWORDS_DO_NOT_MATCH }
         </div>
       }
+    </div>
 
-      <button class="labelsMargin" type="submit">Create account</button>
+    <div class="term-actions">
+      <button class="term-btn-primary" type="submit">CREATE_ACCOUNT</button>
+    </div>
+
+    <div class="term-footer">
+      Have an account? <a routerLink="/login">SIGN_IN</a>
     </div>
   </form>
 </div>

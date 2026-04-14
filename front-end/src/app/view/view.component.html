@@ -1,38 +1,67 @@
-@if (tournaments$ | async; as tournaments) {
-  @for (tnm of tournaments; track tnm.id; let index = $index) {
-    <div class="tournament">
-      <mat-accordion>
-        <mat-expansion-panel [expanded]="step() === index" (opened)="setStep(index)">
-          <mat-expansion-panel-header>
-            <mat-panel-title>
-              Tournament number: {{ index + 1 }}
-            </mat-panel-title>
-            <mat-panel-description>
-              @for (phase of tnm.phases; track phase.id) {
-                @for (match of phase.matches; track match.id) {
-                  <p style="white-space: nowrap">{{ match.playerOne }} VS {{ match.playerTwo }},</p>
+<div class="view-container">
+  <div class="view-header">
+    <span class="prompt">$</span>
+    <span class="cmd">ls</span>
+    <span class="path">./tournaments</span>
+  </div>
+
+  @if (tournaments$ | async; as tournaments) {
+    @if (tournaments.length === 0) {
+      <div class="view-empty">
+        <span class="dim">// no tournaments found</span>
+        <a class="term-action-btn" routerLink="../new-tournament">[ CREATE_FIRST ]</a>
+      </div>
+    } @else {
+      <div class="view-info">{{ tournaments.length }} tournament(s) found</div>
+
+      @for (tnm of tournaments; track tnm.id; let index = $index) {
+        <div class="tnm-card" [class.tnm-card--expanded]="step() === index">
+
+          <div class="tnm-card__header" (click)="setStep(index)">
+            <span class="tnm-toggle">{{ step() === index ? '▼' : '▶' }}</span>
+            <span class="tnm-id">tournament_{{ index + 1 }}</span>
+            <span class="tnm-sep">──</span>
+            <span class="tnm-preview">
+              @for (match of tnm.phases[0]?.matches ?? []; track match.id; let mi = $index) {
+                @if (mi < 3) {
+                  <span>{{ match.playerOne ?? 'TBD' }} vs {{ match.playerTwo ?? 'TBD' }}</span>
+                  @if (mi < 2) {<span class="sep-dot"> · </span>}
                 }
               }
-            </mat-panel-description>
-          </mat-expansion-panel-header>
-          <div class="tournament">
-            @for (phase of tnm.phases; track phase.id) {
-              <app-phase class="phase" [phase]="phase.matches" />
-            }
+            </span>
+            <span class="tnm-badge">{{ tnm.gameType }}</span>
           </div>
-          <mat-action-row>
-            <button (click)="onUpdateTournament(tnm)">
-              <a [routerLink]="'/home/editTournament/' + tnm.id">Update</a>
-            </button>
-            @if (index > 0) {
-              <button mat-button color="warn" (click)="prevStep()">Previous</button>
-            }
-            @if (index < tournaments.length - 1) {
-              <button mat-button color="primary" (click)="nextStep()">Next</button>
-            }
-          </mat-action-row>
-        </mat-expansion-panel>
-      </mat-accordion>
+
+          @if (step() === index) {
+            <div class="tnm-card__body">
+              <div class="phases-row">
+                @for (phase of tnm.phases; track phase.id; let pi = $index) {
+                  <div class="phase-col">
+                    <div class="phase-label">// phase_{{ pi + 1 }}</div>
+                    <app-phase [phase]="phase.matches" />
+                  </div>
+                }
+              </div>
+              <div class="tnm-actions">
+                <a class="term-action-btn" [routerLink]="'/home/editTournament/' + tnm.id"
+                   (click)="onUpdateTournament(tnm)">[ EDIT ]</a>
+                @if (index > 0) {
+                  <button class="term-action-btn term-action-btn--muted" (click)="prevStep()">[ PREV ]</button>
+                }
+                @if (index < tournaments.length - 1) {
+                  <button class="term-action-btn" (click)="nextStep()">[ NEXT ]</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  } @else {
+    <div class="view-loading">
+      <span class="prompt">$</span>
+      <span>fetching records</span>
+      <span class="blink">_</span>
     </div>
   }
-}
+</div>

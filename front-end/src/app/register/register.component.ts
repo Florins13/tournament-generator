@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { RegisterService } from './services/register.service';
 
 export function confirmedValidator(controlName: string, matchingControlName: string): ValidatorFn {
@@ -19,7 +20,7 @@ export function confirmedValidator(controlName: string, matchingControlName: str
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: './register.component.sass',
   changeDetection: ChangeDetectionStrategy.OnPush,
