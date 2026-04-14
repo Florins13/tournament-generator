@@ -9,23 +9,23 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class LegumeService extends BaseService<Legume>  {
+public class LegumeService   {
     private final LegumeRepository legumeRepository;
 
     public LegumeService(LegumeRepository legumeRepository) {
         this.legumeRepository = legumeRepository;
     }
-    @Override
-    public BaseRepository<Legume> getRepository() {
-        return legumeRepository;
-    }
+//    @Override
+//    public BaseRepository<Legume> getRepository() {
+//        return legumeRepository;
+//    }
 
 
-    public List<Legume> getAllLegumes() {
-        return super.getAll();
-    }
+//    public List<Legume> getAllLegumes() {
+//        return super.getAll();
+//    }
 
-    public List<Legume> getAllLegumesRepo(){
+    public List<Legume> getAllLegumes(){
         return legumeRepository.findAll();
     }
 

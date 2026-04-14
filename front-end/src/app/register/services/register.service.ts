@@ -1,18 +1,15 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
-import {Subscription} from "rxjs";
-import {environment} from '../../../environments/environment';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class RegisterService {
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
-
-  registerUser(params : any):Subscription {
-    return this.http.post<any>(environment.apiUrl + "/registration", params).subscribe(data => {
-      console.log(data);
-    })
-  };
+  registerUser(params: { username: string; password: string; email: string }): Observable<unknown> {
+    return this.http.post(environment.apiUrl + '/registration', params);
+  }
 }

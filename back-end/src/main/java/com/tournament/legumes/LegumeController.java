@@ -2,8 +2,6 @@ package com.tournament.legumes;
 
 import com.tournament.legumes.payload.LegumeRequest;
 import com.tournament.legumes.payload.LegumeResponse;
-import com.tournament.user.payload.UserResponse;
-import jakarta.websocket.server.PathParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;

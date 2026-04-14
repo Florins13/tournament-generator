@@ -1,16 +1,13 @@
-import { Injectable } from '@angular/core';
-import {ViewService} from "../view/services/view.service";
-import {Observable} from "rxjs";
-import {Tournament} from "../view/models/Tournament";
+import { Injectable, inject } from '@angular/core';
+import { ViewService } from '../view/services/view.service';
+import { Observable } from 'rxjs';
+import { Tournament } from '../models/Tournament';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StoreService {
+  private viewService = inject(ViewService);
 
-  constructor(private mainService : ViewService) { }
-
-
-  tournaments$: Observable<Tournament[]> = this.mainService.getTournaments();
-
+  tournaments$: Observable<Tournament[]> = this.viewService.getTournaments();
 }

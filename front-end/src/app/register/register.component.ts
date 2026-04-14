@@ -1,52 +1,54 @@
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
-import {UntypedFormBuilder, UntypedFormGroup, Validators} from "@angular/forms";
-import {RegisterService} from "./services/register.service";
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { RegisterService } from './services/register.service';
+
+export function confirmedValidator(controlName: string, matchingControlName: string): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const control = group.get(controlName);
+    const matchingControl = group.get(matchingControlName);
+    if (!control || !matchingControl) return null;
+    if (matchingControl.errors && !matchingControl.errors['confirmedValidator']) return null;
+    if (control.value !== matchingControl.value) {
+      matchingControl.setErrors({ confirmedValidator: true });
+    } else {
+      matchingControl.setErrors(null);
+    }
+    return null;
+  };
+}
 
 @Component({
   selector: 'app-register',
+  imports: [ReactiveFormsModule],
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './register.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
+  private fb = inject(FormBuilder);
+  private registerService = inject(RegisterService);
 
-  registerForm = this.fb.group({
-    username: ['',Validators.required],
-    password: ['',Validators.required],
-    confirmPassword: ['',Validators.required],
-    email: ['',Validators.required]
-  }, {validator: this.ConfirmedValidator('password', 'confirmPassword')
-  });
-  constructor(private fb: UntypedFormBuilder, private registerService : RegisterService) { }
+  registerForm = this.fb.group(
+    {
+      username: ['', Validators.required],
+      password: ['', Validators.required],
+      confirmPassword: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+    },
+    { validators: confirmedValidator('password', 'confirmPassword') },
+  );
 
-  ngOnInit(): void {
+  onAttemptRegister(): void {
+    if (this.registerForm.invalid) return;
+
+    const { username, password, email } = this.registerForm.value;
+    this.registerService.registerUser({
+      username: username!,
+      password: password!,
+      email: email!,
+    }).subscribe({
+      next: (data) => console.log('Registration successful', data),
+      error: (err) => console.error('Registration failed', err),
+    });
   }
-
-  ConfirmedValidator(password: string, confirmPassword : string){
-    return (formGroup : UntypedFormGroup) => {
-      const pass = formGroup.controls[password];
-      const confirmPass = formGroup.controls[confirmPassword];
-      if(confirmPass.errors && !confirmPass.errors.confirmedValidator) {
-        return;
-      }
-      if(pass.value !== confirmPass.value){
-        confirmPass.setErrors({confirmedValidator : true});
-      } else {
-        confirmPass.setErrors(null);
-      }
-    }
-  }
-
-  get f(){
-    return this.registerForm.controls;
-  }
-
-  onAttemptRegister(){
-    this.registerService.registerUser(this.registerForm.value);
-  };
-
-  nunoRulls(){
-    console.log("cenas")
-  }
-
 }

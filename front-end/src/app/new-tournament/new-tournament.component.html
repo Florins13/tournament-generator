@@ -1,21 +1,16 @@
 <div>
-  <input type="text" placeholder="Player name" [(ngModel)]="player">
+  <input type="text" placeholder="Player name" [(ngModel)]="player" />
   <button (click)="addPlayer()">+</button>
-  <div *ngFor="let p of cgt.listOfPlayers">
-    <p>{{p}}</p>
-  </div>
+  @for (p of cgt.listOfPlayers; track p) {
+    <p>{{ p }}</p>
+  }
   <button (click)="createTournament()">Create</button>
 
-
-
-  <div class="tournament" *ngIf="newTournament" >
-    <ng-container *ngFor="let match of newTournament.matches">
-      <app-match-box [game]="match"></app-match-box>
-    </ng-container>
-  </div>
-
-
-
-
+  @if (newTournament(); as nt) {
+    <div class="tournament">
+      @for (match of nt.matches; track match.id) {
+        <app-match-box [game]="match" />
+      }
+    </div>
+  }
 </div>
-

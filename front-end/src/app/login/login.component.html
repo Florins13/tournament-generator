@@ -1,25 +1,31 @@
 <div class="login">
-<form [formGroup]="loginForm" (ngSubmit)="onAttemptLogin()">
-  <div class="formClass fontTextStyle">
-    <img src="assets/CTWlogo.png" class="responsive selfAlign"/>
+  <form [formGroup]="loginForm" (ngSubmit)="onAttemptLogin()">
+    <div class="formClass fontTextStyle">
+      <img src="assets/CTWlogo.png" class="responsive selfAlign" alt="Logo" />
 
-    <input class="labelsMargin" type="text" placeholder="Username" formControlName="username" required>
-    <div *ngIf="f.username.touched && f.username.invalid" style="color: red">
-      <div *ngIf="f.username.errors!.required">Username is required.</div>
+      <input class="labelsMargin" type="text" placeholder="Username" formControlName="username" required />
+      @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+        <div style="color: red">
+          @if (loginForm.controls.username.errors?.['required']) {
+            <div>Username is required.</div>
+          }
+        </div>
+      }
+
+      <input class="labelsMargin" type="password" placeholder="Password" formControlName="password" required />
+      @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <div style="color: red">
+          @if (loginForm.controls.password.errors?.['required']) {
+            <div>Password is required.</div>
+          }
+        </div>
+      }
+      <span class="forgotPassword">Forgot Password</span>
+      <button class="labelsMargin" type="submit">Log in</button>
+
+      <label class="createAccount labelsMargin selfAlign">
+        <a routerLink="/register" routerLinkActive="active">Create account</a>
+      </label>
     </div>
-
-    <input class="labelsMargin" type="password" placeholder="Password" formControlName="password" required>
-    <div *ngIf="f.password.touched && f.password.invalid" style="color: red">
-      <div *ngIf="f.password.errors!.required">Password is required.</div>
-    </div>
-    <span class="forgotPassword">Forgot Password</span>
-    <button class="labelsMargin" type="submit" >Log in</button>
-
-    <label class="createAccount labelsMargin selfAlign"><a routerLink="/register" routerLinkActive="active">Create account</a></label>
-
-<!--    <p>
-      Form Status: {{ loginForm.status }}
-    </p>-->
-  </div>
-</form>
+  </form>
 </div>

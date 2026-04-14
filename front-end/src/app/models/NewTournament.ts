@@ -1,4 +1,4 @@
-import {GenericMatch} from "../../view/models/GenericMatch";
+import { GenericMatch } from './GenericMatch';
 
 export interface NewTournament {
   gameType: string;

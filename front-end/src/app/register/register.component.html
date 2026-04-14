@@ -1,34 +1,48 @@
 <div class="login">
-<form [formGroup]="registerForm" (ngSubmit)="onAttemptRegister()">
+  <form [formGroup]="registerForm" (ngSubmit)="onAttemptRegister()">
+    <div class="formClass fontTextStyle">
+      <img src="assets/CTWlogo.png" class="responsive selfAlign" alt="Logo" />
 
-  <div class="formClass fontTextStyle">
-    <img src="assets/CTWlogo.png" class="responsive selfAlign"/>
+      <input class="labelsMargin" type="text" placeholder="Username" formControlName="username" required />
+      @if (registerForm.controls.username.touched && registerForm.controls.username.invalid) {
+        <div style="color: red">
+          @if (registerForm.controls.username.errors?.['required']) {
+            <div>Username is required.</div>
+          }
+        </div>
+      }
 
-    <input class="labelsMargin" type="text" placeholder="Username" formControlName="username" required>
-    <div *ngIf="f.username.touched && f.username.invalid" style="color: red">
-      <div *ngIf="f.username.errors!.required">Username is required.</div>
+      <input class="labelsMargin" type="text" placeholder="Email" formControlName="email" required />
+      @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+        <div style="color: red">
+          @if (registerForm.controls.email.errors?.['required']) {
+            <div>Email is required.</div>
+          }
+        </div>
+      }
+
+      <input class="labelsMargin" type="password" placeholder="Password" formControlName="password" required />
+      @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+        <div style="color: red">
+          @if (registerForm.controls.password.errors?.['required']) {
+            <div>Password is required.</div>
+          }
+        </div>
+      }
+
+      <input class="labelsMargin" type="password" placeholder="Repeat password" formControlName="confirmPassword" required />
+      @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.invalid) {
+        <div style="color: red">
+          @if (registerForm.controls.confirmPassword.errors?.['required']) {
+            <div>Confirm password is required.</div>
+          }
+          @if (registerForm.controls.confirmPassword.errors?.['confirmedValidator']) {
+            <div>Password must match.</div>
+          }
+        </div>
+      }
+
+      <button class="labelsMargin" type="submit">Create account</button>
     </div>
-
-    <input class="labelsMargin" type="text" placeholder="Email" formControlName="email" required>
-    <div *ngIf="f.email.touched && f.email.invalid" style="color: red">
-      <div *ngIf="f.email.errors!.required">Email is required.</div>
-    </div>
-    <input class="labelsMargin" type="password" placeholder="Password" formControlName="password" required>
-    <div *ngIf="f.password.touched && f.password.invalid" style="color: red">
-      <div *ngIf="f.password.errors!.required">Password is required.</div>
-    </div>
-
-    <input class="labelsMargin" type="password"  placeholder="Repeat password" formControlName="confirmPassword" required>
-    <div *ngIf="f.confirmPassword.touched && f.confirmPassword.invalid" style="color: red">
-      <div *ngIf="f.confirmPassword.errors!.required">Confirm password is required.</div>
-      <div *ngIf="f.confirmPassword.errors!.confirmedValidator">Password must match.</div>
-    </div>
-
-    <button class="labelsMargin" type="submit" >Create account</button>
-
-    <!--    <p>
-          Form Status: {{ loginForm.status }}
-        </p>-->
-  </div>
-</form>
+  </form>
 </div>

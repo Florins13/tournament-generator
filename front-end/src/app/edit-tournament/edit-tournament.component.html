@@ -1,9 +1,9 @@
-<ng-container *ngIf="tournament$ | async as tournament">
-    <h2>Tournament id: {{tournament.id}}</h2>
-    <div class="tournament" >
-        <ng-container *ngFor="let phase of tournament.phases">
-            <app-phase class="phase" [phase]="phase.matches"></app-phase>
-        </ng-container>
-    </div>
-    <button (click)="onUpdateTournament(tournament)">Update</button>
-</ng-container>
+@if (tournament$ | async; as tournament) {
+  <h2>Tournament id: {{ tournament.id }}</h2>
+  <div class="tournament">
+    @for (phase of tournament.phases; track phase.id) {
+      <app-phase class="phase" [phase]="phase.matches" />
+    }
+  </div>
+  <button (click)="onUpdateTournament(tournament)">Update</button>
+}

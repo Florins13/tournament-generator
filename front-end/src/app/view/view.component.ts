@@ -1,69 +1,48 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import {StoreService} from "../store/store.service";
-import {Observable} from "rxjs";
-import {Tournament} from "./models/Tournament";
-import {GenericMatch} from "./models/GenericMatch";
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MatExpansionPanelDescription, MatExpansionPanelActionRow } from '@angular/material/expansion';
+import { StoreService } from '../store/store.service';
+import { Observable } from 'rxjs';
+import { Tournament } from '../models/Tournament';
+import { PhaseComponent } from '../phase/phase.component';
 
 @Component({
   selector: 'app-view',
+  imports: [
+    AsyncPipe,
+    RouterLink,
+    MatAccordion,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatExpansionPanelDescription,
+    MatExpansionPanelActionRow,
+    PhaseComponent,
+  ],
   templateUrl: './view.component.html',
-  styleUrls: ['./view.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './view.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ViewComponent implements OnInit {
+export class ViewComponent {
+  private store = inject(StoreService);
 
   tournaments$: Observable<Tournament[]> = this.store.tournaments$;
-  step: number = 0;
+  step = signal(0);
 
-  constructor(private store : StoreService) { }
-
-  ngOnInit(): void {
-
+  setStep(index: number): void {
+    this.step.set(index);
   }
 
-  getInicialMatches(tnm : Tournament) {
-    tnm.initialMatches
-
-
+  nextStep(): void {
+    this.step.update((s) => s + 1);
   }
 
-  setStep(index: number) {
-    this.step = index;
+  prevStep(): void {
+    this.step.update((s) => s - 1);
   }
 
-  nextStep() {
-    this.step++;
+  onUpdateTournament(tnm: Tournament): void {
+    console.log('Update tournament', tnm.id);
   }
-
-  prevStep() {
-    this.step--;
-  }
-
-  onUpdateTournament(tnm : Tournament) {
-    console.log(this.isThereAnyInvalidMatch(tnm));
-  }
-
-  private isThereAnyInvalidMatch(tnm: Tournament) {
-
-    // tnm.matches.forEach(phase => {
-    //   if(this.checkPhaseValidaty(phase)){
-    //     return true;
-    //   }
-    //   else {
-    //     console.log()
-    //   };
-    // }
-    // )
-
-    return false;;
-
-    }
-
-  private checkPhaseValidaty(phase: GenericMatch[]) {
-    return phase.some(game =>
-      (game.resultOne >= 0 && !game.resultTwo) ||
-      (!game.resultOne && game.resultTwo >= 0) || (game.resultOne ? game.resultOne === game.resultTwo : false)
-    );
-  }
-
 }

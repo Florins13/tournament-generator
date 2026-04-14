@@ -1,16 +1,11 @@
-import {ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation} from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-nav',
+  imports: [RouterLink],
   templateUrl: './nav.component.html',
-  styleUrls: ['./nav.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './nav.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NavComponent implements OnInit {
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
-}
+export class NavComponent {}
