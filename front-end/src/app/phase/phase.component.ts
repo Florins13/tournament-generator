@@ -1,18 +1,14 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
-import {GenericMatch} from "../view/models/GenericMatch";
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { GenericMatch } from '../models/GenericMatch';
+import { MatchBoxComponent } from '../match-box/match-box.component';
 
 @Component({
   selector: 'app-phase',
+  imports: [MatchBoxComponent],
   templateUrl: './phase.component.html',
-  styleUrls: ['./phase.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './phase.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PhaseComponent implements OnInit {
-  @Input() phase?: GenericMatch[];
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+export class PhaseComponent {
+  phase = input<GenericMatch[]>();
 }

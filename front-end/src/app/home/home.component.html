@@ -1,11 +1,14 @@
-<div class="main_grid">
-
-
-    <app-header class="header"></app-header>
-
-    <app-nav class="nav-menu"></app-nav>
-
-    <div class="main"><router-outlet></router-outlet></div>
-
-    <footer class="item-footer" >footer</footer>
+<div class="term-layout">
+  <app-nav class="layout-nav"></app-nav>
+  <div class="layout-body">
+    <app-header class="layout-header"></app-header>
+    <main class="layout-main">
+      <router-outlet></router-outlet>
+    </main>
+    <footer class="layout-footer">
+      <span class="footer-prompt">$</span>
+      <span>ready</span>
+      <span class="footer-cursor blink">_</span>
+    </footer>
+  </div>
 </div>

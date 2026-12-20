@@ -1,6 +1,49 @@
-/* You can add global styles to this file, and also import other style files */
+// ─── RETRO TERMINAL THEME ─────────────────────────────────
 
-$Turquoise: #28E7D7
-$Navy-Blue: #00057A
-$White: #FFFFFF
-$CG-Blue: #137AA0
+// Color palette
+$bg:         #0a0e17
+$bg-panel:   #0d1521
+$bg-surface: #111827
+$green:      #00ff88
+$cyan:       #00b8ff
+$orange:     #ff6b35
+$gold:       #ffd700
+$white:      #c9d1d9
+$dim:        #4a5568
+$border:     #1e3a5f
+$error:      #ff4d4d
+
+// Glow text effect
+=glow($c: $green)
+  text-shadow: 0 0 6px rgba($c, 0.9), 0 0 20px rgba($c, 0.4)
+
+// Panel border with ambient glow
+=panel-border($c: $border)
+  border: 1px solid $c
+  box-shadow: 0 0 12px rgba($c, 0.12), inset 0 0 12px rgba($c, 0.04)
+
+// Global reset
+*
+  box-sizing: border-box
+
+body
+  background: $bg
+  color: $white
+  font-family: 'JetBrains Mono', monospace
+  margin: 0
+  padding: 0
+  -webkit-font-smoothing: antialiased
+
+// Custom scrollbar
+::-webkit-scrollbar
+  width: 5px
+
+::-webkit-scrollbar-track
+  background: $bg-panel
+
+::-webkit-scrollbar-thumb
+  background: $border
+  border-radius: 3px
+
+::-webkit-scrollbar-thumb:hover
+  background: rgba($cyan, 0.4)

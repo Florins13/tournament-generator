@@ -1,38 +1,61 @@
-@import "src/styles.sass"
-@import "src/app/app.component.sass"
+@use "styles" as *
 
 .match-box
-  border: solid 1px red
+  +panel-border($border)
+  background: $bg-surface
+  width: 160px
+  padding: 8px 10px
+  display: flex
+  flex-direction: column
+  transition: border-color 0.15s
+
+  &:hover
+    border-color: rgba($cyan, 0.3)
+
+.match-box__row
   display: flex
   align-items: center
-  flex-direction: column
-  width: 150px
-  height: 60px
-  justify-content: space-evenly
+  justify-content: space-between
+  gap: 8px
+  padding: 4px 0
 
-.match-box__results
-  display: flex
-  width: 100%
-  justify-content: space-around
+.match-box__divider
+  height: 1px
+  background: $border
+  margin: 2px 0
 
-.result-input
-  max-width: 30px
+.match-box__player
+  color: $white
+  font-size: 11px
+  flex: 1
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+
+.match-box__score
+  width: 32px
   background: transparent
-  font-size: 16px
+  color: $green
+  font-family: 'JetBrains Mono', monospace
+  font-size: 13px
+  font-weight: 700
+  border: none
+  border-bottom: 1px solid rgba($border, 0.8)
+  text-align: center
+  padding: 2px 0
+  outline: none
+  +glow($green)
 
+  &:focus
+    border-bottom-color: $cyan
+    +glow($cyan)
 
-input::-webkit-outer-spin-button
-  font-family: "Questrial"
-  font-style: normal
-  font-weight: normal
-  letter-spacing: 0.03em
-  line-height: 124.5%
-input::-webkit-inner-spin-button
-  /* display: none; <- Crashes Chrome on hover */
-  -webkit-appearance: none
-  margin: 0
-  font-family: "Questrial"
-  font-style: normal
-  font-weight: normal
-  letter-spacing: 0.03em
-  line-height: 124.5%
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button
+    -webkit-appearance: none
+    margin: 0
+
+  &[disabled]
+    color: $dim
+    text-shadow: none
+    cursor: not-allowed

@@ -1,35 +1,37 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit} from '@angular/core';
-import {CreateGenericTournament} from "./models/create-generic-tournament";
-import {NewTournamentService} from "./services/new-tournament.service";
-import {Subscription} from "rxjs";
-import {NewTournament} from "./models/NewTournament";
+import { ChangeDetectionStrategy, Component, inject, signal, OnDestroy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { CreateGenericTournament } from '../models/create-generic-tournament';
+import { NewTournament } from '../models/NewTournament';
+import { NewTournamentService } from './services/new-tournament.service';
+import { MatchBoxComponent } from '../match-box/match-box.component';
 
 @Component({
   selector: 'app-new-tournament',
+  imports: [FormsModule, MatchBoxComponent],
   templateUrl: './new-tournament.component.html',
-  styleUrls: ['./new-tournament.component.sass'],
-  changeDetection:ChangeDetectionStrategy.OnPush
+  styleUrl: './new-tournament.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewTournamentComponent implements OnInit, OnDestroy {
+export class NewTournamentComponent implements OnDestroy {
+  private newTournamentService = inject(NewTournamentService);
 
-  cgt : CreateGenericTournament = {gameType: "POOL", listOfPlayers: ["Nuno", "Andre", "Florin", "Francisco", "Tiago", "Ze", "Luis", "Daniel"]};
-  player: string = "";
-  tournamentSubscription : Subscription | undefined;
-  newTournament : NewTournament | undefined;
-  constructor(private newTournamentService : NewTournamentService, private cdr: ChangeDetectorRef) { }
+  cgt: CreateGenericTournament = {
+    gameType: 'POOL',
+    listOfPlayers: ['Nuno', 'Andre', 'Florin', 'Francisco', 'Tiago', 'Ze', 'Luis', 'Daniel'],
+  };
+  player = '';
+  newTournament = signal<NewTournament | undefined>(undefined);
+  private tournamentSubscription: Subscription | undefined;
 
-  ngOnInit(): void {
-
+  addPlayer(): void {
+    this.cgt.listOfPlayers = [...this.cgt.listOfPlayers, this.player];
+    this.player = '';
   }
 
-  addPlayer() {
-    this.cgt.listOfPlayers = [...this.cgt.listOfPlayers, this.player]
-  }
-
-  createTournament() {
-    this.tournamentSubscription = this.newTournamentService.createTournament(this.cgt).subscribe(data => {
-      this.newTournament = data;
-      this.cdr.detectChanges();
+  createTournament(): void {
+    this.tournamentSubscription = this.newTournamentService.createTournament(this.cgt).subscribe((data) => {
+      this.newTournament.set(data);
     });
   }
 

@@ -1,2 +1,83 @@
 
-@import "src/app/view/view.component.sass"
+@use "styles" as *
+
+.edit-tnm
+  font-size: 13px
+
+.edit-tnm__header
+  display: flex
+  gap: 10px
+  margin-bottom: 24px
+  padding-bottom: 12px
+  border-bottom: 1px solid $border
+  font-size: 12px
+
+  .prompt
+    color: $green
+    +glow($green)
+
+  .cmd
+    color: $cyan
+
+  .path
+    color: $dim
+
+.edit-tnm__body
+  margin-bottom: 24px
+
+.phases-row
+  display: flex
+  gap: 24px
+  flex-wrap: wrap
+
+.phase-col
+  display: flex
+  flex-direction: column
+  gap: 8px
+
+.phase-label
+  color: $dim
+  font-size: 10px
+  letter-spacing: 2px
+
+.edit-tnm__actions
+  padding-top: 16px
+  border-top: 1px solid $border
+
+.term-save-btn
+  background: transparent
+  color: $orange
+  border: 1px solid rgba($orange, 0.4)
+  font-family: 'JetBrains Mono', monospace
+  font-size: 12px
+  padding: 10px 24px
+  cursor: pointer
+  letter-spacing: 2px
+  text-transform: uppercase
+  transition: all 0.15s
+
+  &:hover
+    background: rgba($orange, 0.08)
+    border-color: $orange
+    box-shadow: 0 0 15px rgba($orange, 0.3)
+    color: $white
+
+.edit-loading
+  display: flex
+  gap: 8px
+  color: $dim
+  font-size: 12px
+
+  .prompt
+    color: $green
+    +glow($green)
+
+  .blink
+    color: $green
+    animation: blink 1s step-end infinite
+
+@keyframes blink
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0

@@ -1,73 +1,139 @@
-@import "src/styles.sass"
+@use "styles" as *
+
+// ─── AUTH LAYOUT ─────────────────────────────────────────
 .login
   display: flex
   justify-content: center
+  align-items: center
+  min-height: 100vh
 
+// ─── TERMINAL PANEL ──────────────────────────────────────
+.term-panel
+  width: 100%
+  max-width: 460px
+  +panel-border(rgba($green, 0.2))
+  background: $bg-panel
+  padding: 40px 48px
 
-.fontTextStyle > *
-  font-family: "Questrial"
-  font-style: normal
-  font-weight: normal
-  letter-spacing: 0.03em
-  line-height: 124.5%
+.term-panel-header
+  text-align: center
+  margin-bottom: 36px
 
-.formClass
+.term-title
+  color: $green
+  font-size: 16px
+  letter-spacing: 4px
+  text-transform: uppercase
+  +glow($green)
+
+.term-subtitle
+  color: $dim
+  font-size: 10px
+  letter-spacing: 3px
+  text-transform: uppercase
+  margin-top: 8px
+
+// ─── FORM FIELDS ─────────────────────────────────────────
+.term-field
+  margin-bottom: 20px
+
+.term-label
+  display: block
+  color: $dim
+  font-size: 10px
+  letter-spacing: 2px
+  text-transform: uppercase
+  margin-bottom: 6px
+  &::before
+    content: '> '
+    color: $green
+
+input.term-input
+  display: block
+  width: 100%
+  background: transparent
+  color: $white
+  font-family: 'JetBrains Mono', monospace
+  font-size: 14px
+  border: none
+  border-bottom: 1px solid $border
+  padding: 8px 4px
+  outline: none
+  transition: border-color 0.2s
+  &:focus
+    border-bottom-color: $cyan
+    +glow($cyan)
+  &::placeholder
+    color: $dim
+
+.term-error
+  color: $error
+  font-size: 10px
+  margin-top: 4px
+  letter-spacing: 1px
+  &::before
+    content: '! '
+
+// ─── ACTIONS & BUTTONS ───────────────────────────────────
+.term-actions
+  margin-top: 28px
   display: flex
   flex-direction: column
-  height: 75vh
-  justify-content: center
+  gap: 10px
 
-.responsive
-  width: 100%
-  max-width: 200px
-  height: auto
-  margin-bottom: 35px
-
-.labelsMargin
-  margin-top: clamp(8px,6vh,30px)
-
-.selfAlign
-  align-self: center
-
-input
-  border-color: $Navy-Blue
-  border-top-style: hidden
-  border-right-style: hidden
-  border-left-style: hidden
-  text-align: center
-  line-height: 124.5%
-  font-size: 24px
-
-input:focus
-  outline: none
-  border-color: #137AA0
-
-.forgotPassword
-  color: $CG-Blue
-  align-self: flex-end
-  font-size: 17px
-  text-shadow: 0px 2px 4px rgb(0 0 0 / 25%)
-  margin-top: 0.3em
-
-button
-  align-self: center
-  font-size: 24px
-  background-color: $Navy-Blue
-  color: $White
-  height: 40px
-  filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25))
-  border-radius: 4px
-  border-color: transparent
+button.term-btn
+  background: transparent
+  color: $cyan
+  border: 1px solid rgba($cyan, 0.4)
+  font-family: 'JetBrains Mono', monospace
+  font-size: 12px
+  padding: 10px 20px
+  cursor: pointer
+  letter-spacing: 2px
+  text-transform: uppercase
+  transition: all 0.15s
   &:hover
-    background-color: $White
-    color: $Navy-Blue
+    background: rgba($cyan, 0.08)
+    border-color: $cyan
+    box-shadow: 0 0 12px rgba($cyan, 0.3)
+    color: $white
 
-.createAccount
-  font-size: 24px
-  color: $CG-Blue
-  text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.25)
+button.term-btn-primary
+  background: transparent
+  color: $green
+  border: 1px solid rgba($green, 0.4)
+  font-family: 'JetBrains Mono', monospace
+  font-size: 12px
+  padding: 10px 20px
+  cursor: pointer
+  letter-spacing: 2px
+  text-transform: uppercase
+  transition: all 0.15s
+  &:hover
+    background: rgba($green, 0.08)
+    border-color: $green
+    box-shadow: 0 0 12px rgba($green, 0.3)
+    color: $white
 
-.disabled
-  pointer-events: none
-  /* for "disabled" effect */
-  opacity: 0.5
+// ─── FOOTER LINKS ────────────────────────────────────────
+.term-footer
+  margin-top: 20px
+  text-align: center
+  color: $dim
+  font-size: 11px
+  a
+    color: $cyan
+    text-decoration: none
+    letter-spacing: 1px
+    &:hover
+      color: $white
+
+.term-forgot
+  text-align: right
+  color: $dim
+  font-size: 10px
+  letter-spacing: 1px
+  cursor: pointer
+  margin-top: 4px
+  &:hover
+    color: $cyan

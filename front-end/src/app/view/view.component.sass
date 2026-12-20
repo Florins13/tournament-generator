@@ -1,18 +1,174 @@
-@import "src/styles.sass"
-@import "src/app/app.component.sass"
+@use "styles" as *
 
-.tournament
-  color: blue
+.view-container
+  font-size: 13px
+
+.view-header
   display: flex
-  //align-items: center
-  gap: 25px
-  //height: 100%
+  gap: 10px
+  margin-bottom: 20px
+  padding-bottom: 12px
+  border-bottom: 1px solid $border
+  font-size: 12px
 
-.phase
+  .prompt
+    color: $green
+    +glow($green)
+
+  .cmd
+    color: $cyan
+
+  .path
+    color: $dim
+
+.view-info
+  color: $dim
+  font-size: 10px
+  letter-spacing: 1px
+  margin-bottom: 12px
+  &::before
+    content: '// '
+
+.view-empty
   display: flex
   flex-direction: column
-  justify-content: space-around
-  height: inherit
-  gap: 20px
+  gap: 16px
+  align-items: flex-start
+  padding: 24px 0
 
+  .dim
+    color: $dim
+
+.view-loading
+  display: flex
+  gap: 8px
+  color: $dim
+  font-size: 12px
+
+  .prompt
+    color: $green
+    +glow($green)
+
+  .blink
+    color: $green
+    animation: blink 1s step-end infinite
+
+// ─── TOURNAMENT CARD ─────────────────────────────────────
+.tnm-card
+  +panel-border($border)
+  background: $bg-panel
+  margin-bottom: 8px
+  transition: border-color 0.2s, box-shadow 0.2s
+
+  &--expanded
+    border-color: rgba($cyan, 0.35)
+    box-shadow: 0 0 18px rgba($cyan, 0.08)
+
+.tnm-card__header
+  display: flex
+  align-items: center
+  gap: 10px
+  padding: 12px 16px
+  cursor: pointer
+  user-select: none
+
+  &:hover
+    background: rgba($cyan, 0.03)
+
+.tnm-toggle
+  color: $cyan
+  font-size: 9px
+  min-width: 10px
+
+.tnm-id
+  color: $green
+  font-weight: 700
+  font-size: 12px
+  letter-spacing: 1px
+  +glow($green)
+  white-space: nowrap
+
+.tnm-sep
+  color: $dim
+
+.tnm-preview
+  flex: 1
+  overflow: hidden
+  white-space: nowrap
+  text-overflow: ellipsis
+  color: $dim
+  font-size: 11px
+
+  .sep-dot
+    color: rgba($dim, 0.4)
+
+.tnm-badge
+  background: rgba($cyan, 0.08)
+  border: 1px solid rgba($cyan, 0.2)
+  color: $cyan
+  font-size: 9px
+  padding: 2px 8px
+  letter-spacing: 1px
+  white-space: nowrap
+
+.tnm-card__body
+  padding: 16px
+  border-top: 1px solid $border
+
+.phases-row
+  display: flex
+  gap: 24px
+  flex-wrap: wrap
+  margin-bottom: 16px
+
+.phase-col
+  display: flex
+  flex-direction: column
+  gap: 8px
+
+.phase-label
+  color: $dim
+  font-size: 10px
+  letter-spacing: 2px
+
+.tnm-actions
+  display: flex
+  gap: 10px
+  align-items: center
+  padding-top: 12px
+  border-top: 1px solid rgba($border, 0.5)
+
+// ─── SHARED RETRO BUTTONS ────────────────────────────────
+.term-action-btn
+  background: transparent
+  color: $cyan
+  border: 1px solid rgba($cyan, 0.3)
+  font-family: 'JetBrains Mono', monospace
+  font-size: 11px
+  padding: 5px 12px
+  cursor: pointer
+  letter-spacing: 1px
+  text-decoration: none
+  display: inline-block
+  transition: all 0.15s
+
+  &:hover
+    background: rgba($cyan, 0.08)
+    border-color: $cyan
+    box-shadow: 0 0 10px rgba($cyan, 0.25)
+    color: $white
+
+  &--muted
+    color: $dim
+    border-color: rgba($dim, 0.25)
+    &:hover
+      color: $white
+      border-color: $dim
+      box-shadow: none
+
+@keyframes blink
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0
 

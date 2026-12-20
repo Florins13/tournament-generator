@@ -1,32 +1,36 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
 import { StoreService } from '../store/store.service';
-import { Tournament } from '../view/models/Tournament';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
+import { Tournament } from '../models/Tournament';
+import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
+import { PhaseComponent } from '../phase/phase.component';
 
 @Component({
   selector: 'app-edit-tournament',
+  imports: [AsyncPipe, PhaseComponent],
   templateUrl: './edit-tournament.component.html',
-  styleUrls: ['./edit-tournament.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './edit-tournament.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EditTournamentComponent implements OnInit {
+export class EditTournamentComponent {
+  private route = inject(ActivatedRoute);
+  private store = inject(StoreService);
+  private http = inject(HttpClient);
 
-  constructor(private route: ActivatedRoute, private store : StoreService, private http: HttpClient) { }
+  private tournamentId = Number(this.route.snapshot.paramMap.get('id'));
 
-  tournamentid: number | undefined;
-  
-  tournament$ = this.store.tournaments$.pipe(map(tnm => tnm.find( t => t.id === this.tournamentid )));
+  tournament$ = this.store.tournaments$.pipe(
+    map((tnms) => tnms.find((t) => t.id === this.tournamentId)),
+  );
 
-  ngOnInit(): void {
-    this.tournamentid = parseInt(this.route.snapshot.paramMap.get('id') ?? '');
-  }
-  
   onUpdateTournament(tnm: Tournament): void {
-    this.tournament$ = this.http.post<any>(environment.apiUrl + "/genericTournament/update", tnm);
+    this.tournament$ = this.http.post<Tournament>(
+      `${environment.apiUrl}/genericTournament/update`,
+      tnm,
+    );
   }
-
 }

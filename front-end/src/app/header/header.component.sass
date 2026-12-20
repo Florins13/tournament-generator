@@ -1,5 +1,55 @@
-@import "src/styles.sass"
+@use "styles" as *
 
-.item-header
+.term-header
   height: 100%
-  background-color: cadetblue
+  background: $bg-panel
+  border-bottom: 1px solid $border
+  display: flex
+  align-items: center
+  justify-content: space-between
+  padding: 0 24px
+
+  &__left
+    display: flex
+    align-items: center
+    gap: 12px
+
+  &__logo
+    color: $green
+    font-size: 13px
+    font-weight: 700
+    letter-spacing: 3px
+    +glow($green)
+
+  &__version
+    color: $dim
+    font-size: 10px
+    letter-spacing: 1px
+
+  &__status
+    display: flex
+    align-items: center
+    gap: 8px
+    font-size: 10px
+    letter-spacing: 1px
+
+.status-dot
+  width: 6px
+  height: 6px
+  border-radius: 50%
+  background: $green
+  box-shadow: 0 0 6px rgba($green, 0.9)
+  animation: pulse 2s ease-in-out infinite
+
+.status-text
+  color: $green
+  +glow($green)
+
+.status-sep
+  color: $border
+
+@keyframes pulse
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0.35

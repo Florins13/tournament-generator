@@ -1,9 +1,32 @@
-<ng-container *ngIf="tournament$ | async as tournament">
-    <h2>Tournament id: {{tournament.id}}</h2>
-    <div class="tournament" >
-        <ng-container *ngFor="let phase of tournament.phases">
-            <app-phase class="phase" [phase]="phase.matches"></app-phase>
-        </ng-container>
+@if (tournament$ | async; as tournament) {
+  <div class="edit-tnm">
+    <div class="edit-tnm__header">
+      <span class="prompt">$</span>
+      <span class="cmd">edit</span>
+      <span class="path">tournament_id={{ tournament.id }}</span>
     </div>
-    <button (click)="onUpdateTournament(tournament)">Update</button>
-</ng-container>
+
+    <div class="edit-tnm__body">
+      <div class="phases-row">
+        @for (phase of tournament.phases; track phase.id; let pi = $index) {
+          <div class="phase-col">
+            <div class="phase-label">// phase_{{ pi + 1 }}</div>
+            <app-phase [phase]="phase.matches" />
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="edit-tnm__actions">
+      <button class="term-save-btn" (click)="onUpdateTournament(tournament)">
+        [ SAVE_CHANGES ]
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="edit-loading">
+    <span class="prompt">$</span>
+    <span>loading tournament</span>
+    <span class="blink">_</span>
+  </div>
+}

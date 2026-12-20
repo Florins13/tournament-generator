@@ -1,24 +1,26 @@
-import {Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders,} from '@angular/common/http';
-import {environment} from '../../../environments/environment';
-import {Observable} from "rxjs";
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { Observable } from 'rxjs';
+
+export interface LoginResponse {
+  token: string;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LoginService {
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
-
-  getUserFromLogin(params: any): Observable<any> {
+  getUserFromLogin(params: { username: string; password: string }): Observable<LoginResponse> {
     const httpOptions = {
       headers: new HttpHeaders({
-        'Content-Type':  'application/json',
-        'Authorization': 'Basic ' + btoa(params.username + ":" + params.password)
-      })
+        'Content-Type': 'application/json',
+        Authorization: 'Basic ' + btoa(params.username + ':' + params.password),
+      }),
     };
-    return this.http.post<any>(environment.apiUrl + "/login", params, httpOptions);
-
+    return this.http.post<LoginResponse>(environment.apiUrl + '/login', params, httpOptions);
   }
 }
 

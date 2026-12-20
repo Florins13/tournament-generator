@@ -1,16 +1,13 @@
-import { Component, OnInit } from '@angular/core';
-import {Router} from "@angular/router";
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { HeaderComponent } from '../header/header.component';
+import { NavComponent } from '../nav/nav.component';
 
 @Component({
   selector: 'app-home',
+  imports: [RouterOutlet, HeaderComponent, NavComponent],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.sass']
+  styleUrl: './home.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent implements OnInit {
-
-  constructor(private router : Router) { }
-
-  ngOnInit(): void {
-  }
-
-}
+export class HomeComponent {}

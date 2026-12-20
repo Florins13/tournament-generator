@@ -1,23 +1,18 @@
-import {ChangeDetectionStrategy, Component, Input, OnInit} from '@angular/core';
-import {GenericMatch} from "../view/models/GenericMatch";
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { GenericMatch } from '../models/GenericMatch';
 
 @Component({
   selector: 'app-match-box',
+  imports: [FormsModule],
   templateUrl: './match-box.component.html',
-  styleUrls: ['./match-box.component.sass'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrl: './match-box.component.sass',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MatchBoxComponent implements OnInit{
-  @Input() game!: GenericMatch;
+export class MatchBoxComponent {
+  game = input.required<GenericMatch>();
 
-  constructor() { }
-
-  ngOnInit(): void {
+  checkIsMatchComplete(match: GenericMatch): void {
+    match.complete = match.resultOne != null && match.resultTwo != null;
   }
-
-  
-  checkIsMatchComplete(match: GenericMatch) {
-    match.complete = match.resultOne !== (null && undefined) && match.resultTwo !== (null && undefined);   
-  }
-
 }
