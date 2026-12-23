@@ -1,9 +1,10 @@
+import { NavLink } from 'react-router';
 import styles from './Nav.module.css';
 
-// Temporary: plain <a> links. Replaced by react-router <NavLink> in Step 5.
+// Relative paths, resolved against the parent route (/home), like routerLink="view".
 const links = [
-  { to: '/home/new-tournament', label: 'NEW_TOURNAMENT' },
-  { to: '/home/view', label: 'VIEW_ALL' },
+  { to: 'new-tournament', label: 'NEW_TOURNAMENT' },
+  { to: 'view', label: 'VIEW_ALL' },
 ];
 
 export function Nav() {
@@ -12,12 +13,19 @@ export function Nav() {
       <div className={styles.section}>
         <div className={styles.sectionTitle}>// NAVIGATION</div>
         {links.map((link) => (
-          <a key={link.to} className={styles.item} href={link.to}>
+          <NavLink
+            key={link.to}
+            to={link.to}
+            // routerLinkActive="active"
+            className={({ isActive }) =>
+              isActive ? `${styles.item} ${styles.active}` : styles.item
+            }
+          >
             <span className={styles.icon} aria-hidden="true">
               ▶
             </span>
             <span>{link.label}</span>
-          </a>
+          </NavLink>
         ))}
       </div>
       <div className={styles.footer}>

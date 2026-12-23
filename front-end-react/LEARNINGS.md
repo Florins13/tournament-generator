@@ -173,3 +173,78 @@ Each step adds a comparison table plus a few takeaway sentences.
 - Failure screenshots land in `.vitest/` (git-ignored). Open them to see exactly what the browser
   rendered when a test failed.
 - `vp test` runs once. `vp test watch` re-runs affected tests on save.
+
+### Q&A: "Are we doing E2E tests with Playwright?"
+
+No. These are **component unit tests**. Playwright has two separate parts:
+
+| Package                     | What it is                                     | Used here? |
+| --------------------------- | ---------------------------------------------- | ---------- |
+| `playwright` (library)      | Launches and drives a browser (Chromium, etc.) | ✅ Yes     |
+| `@playwright/test` (runner) | Full E2E test runner: real app + real backend  | ❌ No      |
+
+Vitest only borrows the **library** to open a headless Chromium, then renders **one component
+in isolation** in it. There's no running app, no backend, and no navigation between real pages.
+
+| Kind of test              | Angular world                   | React world                                                |
+| ------------------------- | ------------------------------- | ---------------------------------------------------------- |
+| Pure logic (no DOM)       | Jest/Vitest                     | Vitest in Node (`*.test.ts`, the `unit` project)           |
+| Component, simulated DOM  | Jest + jsdom + TestBed          | Vitest + jsdom + React Testing Library (classic)           |
+| Component, real browser   | Karma (old) / Vitest browser    | **Vitest Browser Mode** (`*.test.tsx`, what we use)        |
+| E2E (whole app + backend) | Protractor (old) / Cypress / PW | Playwright Test / Cypress (same tools, framework-agnostic) |
+
+So yes: React has unit tests just like Angular with Jest. The "classic" React combo is Jest or
+Vitest + jsdom + `@testing-library/react`. Browser Mode is the modern successor: same idea,
+same locator style, but a real DOM instead of a simulated one.
+
+---
+
+## Step 5: Routing with React Router
+
+### Angular → React mapping
+
+| Angular                                                      | React Router (v8)                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `export const routes: Routes = [...]`                        | `createRoutes(): RouteObject[]` (plain objects, almost identical shape)   |
+| `provideRouter(routes)` in `bootstrapApplication`            | `createBrowserRouter(routes)` + `<RouterProvider router={router} />`      |
+| `loadComponent: () => import('./x').then(m => m.X)`          | `lazy: { Component: () => import('./x').then(m => m.X) }`                 |
+| `<router-outlet />`                                          | `<Outlet />`                                                              |
+| `routerLink="view"` + `routerLinkActive="active"`            | `<NavLink to="view" className={({ isActive }) => …}>`                     |
+| `ActivatedRoute.snapshot.paramMap.get('id')`                 | `const { id } = useParams()`                                              |
+| `canActivate: [authGuard]` (`CanActivateFn` returns UrlTree) | `middleware: [authMiddleware]` that does `throw redirect('/login')`       |
+| `{ path: '**', redirectTo: 'login' }`                        | `{ path: '*', loader: () => redirect('/login') }`                         |
+| `Router.navigate([...])`                                     | `useNavigate()` (comes in Step 7)                                         |
+| `RouterTestingHarness` / `provideRouter` in TestBed          | `createRoutesStub` (component tests), `createMemoryRouter` (route config) |
+
+### What I learned
+
+- **React has no built-in router.** Angular ships `@angular/router`. React is only a UI library,
+  so routing is a library choice. React Router is the de-facto standard, and v8 merged
+  `react-router-dom` into `react-router` (DOM-only bits are imported from `react-router/dom`).
+- **The config looks almost the same as Angular's** `Routes[]`: `path`, `children`, lazy
+  components, redirects. The difference is that pages are referenced as components
+  (`Component`) instead of `component:` classes.
+- **Guard → middleware.** A middleware is a plain function that runs before the route's
+  loaders. Throwing `redirect('/login')` cancels the navigation, the same way a guard returning a
+  `UrlTree` does. It also protects every child route, like `canActivate` on a parent.
+- **The token logic moved out of the guard** into `auth/token.ts`. It's pure functions
+  (`getToken`, `isTokenValid(token, nowMs)`), so it's tested in plain Node (the `unit` Vitest
+  project) without a browser. Passing `nowMs` in makes time-based logic testable.
+- **Two Vitest projects** in `vite.config.ts`: `unit` (`*.test.ts`, Node, fast) and `browser`
+  (`*.test.tsx`, Chromium). The file extension decides where a test runs.
+- **Gotcha I hit:** React Router **mutates route objects** when a lazy property loads
+  (`route.lazy.Component = undefined`). With a shared `const routes`, the first test's router
+  "used up" the lazy functions and every later test got a 404. The fix was a
+  `createRoutes()` factory, so each router gets fresh objects. Angular's router never mutates
+  your config, so this was surprising.
+- **`HydrateFallback`.** On the first page load, the lazy chunk isn't there yet, so React Router
+  needs something to show. A pathless root route (no `path`, just `children`) is a
+  neat way to set shared settings like `HydrateFallback: Loading` for the whole app.
+- **Code splitting comes for free.** `vp build` emits one small JS chunk per lazy page
+  (`LoginPage-*.js`, `ViewPage-*.js`, …), exactly like Angular's lazy chunks.
+- **Two ways to test routing:** `createRoutesStub` renders a component with a fake router
+  (unit test for `Nav`, `HomeLayout`). `createMemoryRouter(createRoutes())` runs the **real**
+  route config with in-memory history (guard redirect, params, catch-all).
+- An alternative guard style is a `<RequireAuth>` wrapper component that renders
+  `<Navigate to="/login" />`. That works, but it runs _after_ rendering starts. Middleware runs
+  _before_ anything loads, which is closer to Angular's `canActivate`.

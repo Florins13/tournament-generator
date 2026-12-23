@@ -28,15 +28,29 @@ export default defineConfig({
     },
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
   },
-  // Vitest: Browser Mode runs every test in a real Chromium (via Playwright), not a fake DOM
+  // Vitest: two projects, picked by file extension
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
-    browser: {
-      enabled: true,
-      provider: playwright(),
-      headless: true,
-      instances: [{ browser: 'chromium' }],
-    },
+    projects: [
+      {
+        // Pure logic (no DOM) → fast, runs in Node
+        extends: true,
+        test: { name: 'unit', include: ['src/**/*.test.ts'], environment: 'node' },
+      },
+      {
+        // Components → real Chromium via Playwright (Browser Mode)
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['src/**/*.test.tsx'],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+    ],
   },
   plugins: lazyPlugins(() => [react()]),
 });

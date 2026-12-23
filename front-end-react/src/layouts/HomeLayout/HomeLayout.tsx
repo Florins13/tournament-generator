@@ -1,21 +1,18 @@
-import type { ReactNode } from 'react';
+import { Outlet } from 'react-router';
 import { Header } from '../../components/Header/Header';
 import { Nav } from '../../components/Nav/Nav';
 import styles from './HomeLayout.module.css';
 
-interface HomeLayoutProps {
-  // `children` = whatever is placed between <HomeLayout>…</HomeLayout> (like <ng-content>).
-  // Replaced by react-router's <Outlet /> in Step 5.
-  children: ReactNode;
-}
-
-export function HomeLayout({ children }: HomeLayoutProps) {
+export function HomeLayout() {
   return (
     <div className={styles.layout}>
       <Nav />
       <div className={styles.body}>
         <Header />
-        <main className={styles.main}>{children}</main>
+        <main className={styles.main}>
+          {/* <router-outlet>: the matched child route renders here */}
+          <Outlet />
+        </main>
         <footer className={styles.footer}>
           <span className={styles.footerPrompt}>$</span>
           <span>ready</span>
