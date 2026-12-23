@@ -45,3 +45,43 @@ Each step adds a comparison table plus a few takeaway sentences.
   `ExpressionChangedAfterItHasBeenChecked` checks.
 - Type-checking: `vp check` runs format + lint + **type-aware** lint with type errors in one pass
   (`typeAware`/`typeCheck` in `vite.config.ts`). `npm run build` also runs `tsc -b`.
+
+---
+
+## Step 2: Models, environment config, global theme
+
+### Angular → React mapping
+
+| Angular                                                       | React + Vite                                                            |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `models/*.ts` interfaces                                      | Same files, unchanged. Plain TypeScript is framework-agnostic           |
+| `import { X } from './x'` for a type                          | `import type { X } from './x'` (required by `verbatimModuleSyntax`)     |
+| `environment.ts` / `environment.prod.ts` + `fileReplacements` | `.env` / `.env.production` + `import.meta.env.VITE_*`                   |
+| `environment.production`                                      | `import.meta.env.PROD` (built in), also `DEV` and `MODE`                |
+| Typed by the `environment` object literal                     | Typed by augmenting `ImportMetaEnv` in `src/env.d.ts`                   |
+| `styles.sass` registered in `angular.json` → `styles`         | `import './index.css'` in `main.tsx`. Global CSS is a JS import         |
+| Sass `$green` variables (compile-time)                        | CSS custom properties `var(--green)` (runtime, inspectable in DevTools) |
+| Sass `rgba($green, 0.4)`                                      | CSS relative color: `rgb(from var(--green) r g b / 0.4)`                |
+| Sass mixin `+glow($green)`                                    | A custom property holding the value: `text-shadow: var(--glow-green)`   |
+| Sass nesting `&:hover`                                        | Native CSS nesting `&:hover { … }`, with no preprocessor                |
+| `@use "styles" as *` in every component                       | Not needed. Custom properties cascade to every component automatically  |
+
+### What I learned
+
+- **Environment variables are build-time string replacements.** Vite reads `.env` (always),
+  then `.env.[mode]` (e.g. `.env.production` for `vp build`), and replaces
+  `import.meta.env.VITE_API_URL` with the literal string in the bundle. Only `VITE_`-prefixed
+  variables reach the browser, so a secret without the prefix can't leak by accident.
+  `.env.local` / `*.local` are git-ignored for personal overrides.
+- I kept a tiny `config/environment.ts` wrapper so the rest of the code reads
+  `environment.apiUrl` exactly like in Angular.
+- **TypeScript is stricter in the Vite template:** `verbatimModuleSyntax` forces `import type`
+  for type-only imports, so the bundler can drop them without analysis. `erasableSyntaxOnly`
+  forbids TS features that emit runtime code (`enum`, `namespace`, constructor parameter
+  properties). This matters later for `LegumesType` (enum → `as const` object).
+- **Modern CSS removed the need for Sass here.** Custom properties, native nesting, and relative
+  color syntax cover variables, nesting and `rgba($var, α)`. Mixins with parameters are the only
+  thing without a 1:1 replacement, so I store the computed value in a custom property instead.
+- Angular's `@use "styles" as *` in each component actually **re-emitted the global rules into
+  every component's CSS**. With CSS variables, the global stylesheet is loaded once and every
+  component just reads `var(--…)`.

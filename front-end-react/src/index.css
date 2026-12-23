@@ -1,0 +1,56 @@
+/* ─── RETRO TERMINAL THEME ───────────────────────────────── */
+
+:root {
+  /* Color palette */
+  --bg: #0a0e17;
+  --bg-panel: #0d1521;
+  --bg-surface: #111827;
+  --green: #00ff88;
+  --cyan: #00b8ff;
+  --orange: #ff6b35;
+  --gold: #ffd700;
+  --white: #c9d1d9;
+  --dim: #4a5568;
+  --border: #1e3a5f;
+  --error: #ff4d4d;
+
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Replaces Sass mixin `+glow($green)` / `+glow($cyan)`; use as `text-shadow: var(--glow-green)` */
+  --glow-green:
+    0 0 6px rgb(from var(--green) r g b / 0.9), 0 0 20px rgb(from var(--green) r g b / 0.4);
+  --glow-cyan:
+    0 0 6px rgb(from var(--cyan) r g b / 0.9), 0 0 20px rgb(from var(--cyan) r g b / 0.4);
+}
+
+/* Global reset */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-mono);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+
+  &:hover {
+    background: rgb(from var(--cyan) r g b / 0.4);
+  }
+}
