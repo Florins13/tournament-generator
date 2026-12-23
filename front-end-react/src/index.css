@@ -54,3 +54,19 @@ body {
     background: rgb(from var(--cyan) r g b / 0.4);
   }
 }
+
+/* ─── GLOBAL UTILITIES (shared by several components) ────── */
+
+.blink {
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

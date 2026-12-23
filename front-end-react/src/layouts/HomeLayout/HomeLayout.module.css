@@ -1,0 +1,38 @@
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  height: 100vh;
+}
+
+.body {
+  display: grid;
+  grid-template-rows: 40px 1fr 28px;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.main {
+  overflow-y: auto;
+  padding: 24px 32px;
+  background: var(--bg);
+}
+
+.footer {
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.footerPrompt {
+  color: var(--green);
+  text-shadow: var(--glow-green);
+}
+
+.footerCursor {
+  color: var(--green);
+}

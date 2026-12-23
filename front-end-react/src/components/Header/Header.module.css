@@ -1,0 +1,66 @@
+.header {
+  height: 100%;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-shadow: var(--glow-green);
+}
+
+.version {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px rgb(from var(--green) r g b / 0.9);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.statusText {
+  color: var(--green);
+  text-shadow: var(--glow-green);
+}
+
+.statusSep {
+  color: var(--border);
+}
+
+/* Keyframe names are also scoped (hashed) by CSS Modules */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}

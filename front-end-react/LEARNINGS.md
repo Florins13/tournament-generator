@@ -85,3 +85,48 @@ Each step adds a comparison table plus a few takeaway sentences.
 - Angular's `@use "styles" as *` in each component actually **re-emitted the global rules into
   every component's CSS**. With CSS variables, the global stylesheet is loaded once and every
   component just reads `var(--…)`.
+
+---
+
+## Step 3: First components (Header, Nav, Home layout)
+
+### Angular → React mapping
+
+| Angular                                                  | React                                                                              |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `@Component({ selector: 'app-header', … }) class Header` | `export function Header() { return <header>…</header>; }`                          |
+| `<app-header></app-header>` (selector)                   | `<Header />` (the imported function name)                                          |
+| `imports: [HeaderComponent, NavComponent]`               | Normal ES `import { Header } from '…'`. If it's in scope, you can use it           |
+| `templateUrl: './x.html'`                                | JSX returned from the function, in the same file                                   |
+| `class="…"`                                              | `className="…"` (JSX props are DOM properties, and `class` is a JS keyword)        |
+| `{{ value }}`                                            | `{value}`: any JS expression                                                       |
+| `@for (l of links; track l.to) { … }`                    | `{links.map((l) => <a key={l.to}>…</a>)}`                                          |
+| `track` expression                                       | `key` prop: must be unique among siblings                                          |
+| `styleUrl` + emulated encapsulation (`_ngcontent-xyz`)   | `X.module.css` → `import styles from './X.module.css'` → `className={styles.logo}` |
+| `:host { … }`                                            | No host element. Style the root element of your JSX                                |
+| `<ng-content />` (content projection)                    | The `children` prop: `function Layout({ children }) { … {children} … }`            |
+| Component wrapper tag in the DOM (`<app-nav>`)           | No wrapper. Only the JSX you return ends up in the DOM                             |
+| Global class (`.blink` in `styles.sass`)                 | Global class in `index.css`, used as a plain string: `className="blink"`           |
+| `ChangeDetectionStrategy.OnPush`                         | Not a concept. React re-renders a component when its state or props change         |
+
+### What I learned
+
+- **A React component is a function that returns JSX.** JSX is syntax sugar that the compiler turns
+  into `jsx('header', { className: …, children: … })` calls. That's why you write `className`
+  and why any JS expression works inside `{}`. There's no separate template language
+  (`@if`, `@for`, pipes). It's all JavaScript.
+- **CSS Modules = Angular's emulated encapsulation, done at build time.** `.logo` in
+  `Header.module.css` becomes something like `_logo_1x3f9`, and `styles.logo` holds that generated
+  name. Because classes are already scoped, **BEM (`term-header__logo`) isn't needed**. Short
+  names like `.logo` can't clash. Keyframes get scoped too.
+- Accessing classes as `styles.statusDot` works best with camelCase class names
+  (`styles['status-dot']` also works but is clumsier).
+- **No host element.** Angular renders `<app-nav>` as a real DOM element (styled via `:host`).
+  React components leave no trace in the DOM, so the layout grid applies directly to `<nav>`.
+  That's why the `layout-nav` / `layout-header` wrapper classes went away.
+- **`children` is how you do content projection.** Whatever you nest inside `<HomeLayout>…</HomeLayout>`
+  arrives as `props.children`. Unlike `<ng-content>` it's a normal value: you can pass it around,
+  wrap it, or render it conditionally. Multi-slot projection (`<ng-content select="…">`) is
+  just multiple props, e.g. `<Card header={<h2/>} footer={<Btn/>} />`.
+- Combining classes is string concatenation: ``className={`${styles.footerCursor} blink`}``.
+  This is the equivalent of `[class.active]="…"` / `[ngClass]`, written in plain JS.
