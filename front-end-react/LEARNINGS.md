@@ -130,3 +130,46 @@ Each step adds a comparison table plus a few takeaway sentences.
   just multiple props, e.g. `<Card header={<h2/>} footer={<Btn/>} />`.
 - Combining classes is string concatenation: ``className={`${styles.footerCursor} blink`}``.
   This is the equivalent of `[class.active]="…"` / `[ngClass]`, written in plain JS.
+
+---
+
+## Step 4: Testing with Vitest Browser Mode
+
+### Angular → React mapping
+
+| Angular                                            | React + Vitest Browser Mode                                                      |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `ng test` (Karma in a browser, or Vitest + jsdom)  | `vp test` → Vitest running tests inside **real Chromium** via Playwright         |
+| `karma.conf.js` / `angular.json` test target       | `test: { browser: { … } }` block in `vite.config.ts`                             |
+| `TestBed.configureTestingModule({ imports: [X] })` | Nothing. A component is a function, so just render it                            |
+| `fixture = TestBed.createComponent(X)`             | `const screen = await render(<X />)` (`vitest-browser-react`)                    |
+| `fixture.detectChanges()`                          | Not needed. React renders synchronously inside `render`/events                   |
+| `fixture.nativeElement.querySelector('.logo')`     | `screen.getByText(…)`, `getByRole('link', { name })`: user-facing locators       |
+| `expect(el.textContent).toContain(…)`              | `await expect.element(locator).toBeVisible()`: **retries** until true or timeout |
+| `fakeAsync` / `tick` / `whenStable`                | Mostly unnecessary: `expect.element` polls the real DOM                          |
+| `import { … } from 'vitest'`                       | `import { … } from 'vite-plus/test'` (enforced by the `vite-plus` lint rule)     |
+| `@Input` set via `fixture.componentRef.setInput()` | Pass props directly: `render(<HomeLayout><p>x</p></HomeLayout>)`                 |
+
+### What I learned
+
+- **Browser Mode runs tests in a real browser engine** (not jsdom's DOM simulation). CSS,
+  layout, focus, `visible`, and accessibility roles behave exactly like in production. It's
+  fast too: 3 tests in ~0.5 s after the first run.
+- Packages: `vite-plus` bundles Vitest and the browser runtime. Browser Mode adds a
+  direct `vitest` (pinned to the version Vite+ bundles, so there's one copy),
+  `@vitest/browser-playwright` + `playwright` (the provider that drives Chromium), and
+  `vitest-browser-react` (the `render()` helper). Chromium is a one-time download:
+  `npx playwright install chromium`.
+- **Query like a user, not like the DOM.** `getByRole('link', { name: 'VIEW_ALL' })` finds
+  elements the way assistive technology sees them. My first Nav test **failed** because the
+  link's accessible name was `▶ NEW_TOURNAMENT`. The decorative arrow was being read out.
+  Adding `aria-hidden="true"` to the icon fixed both the test and the real accessibility bug.
+  Vitest 5 locators match the **full** name exactly by default.
+- **`expect.element()` is async and auto-retrying.** That's why tests are `async` and every
+  assertion is `await`ed. This replaces Angular's `fixture.detectChanges()` + `whenStable()` dance.
+- **No TestBed, no module setup.** Angular tests must recreate the DI/module context
+  (`providers`, `imports`). React components only depend on their props (and later, context
+  providers you wrap them in), so a test is just "render with props → assert on screen".
+- Failure screenshots land in `.vitest/` (git-ignored). Open them to see exactly what the browser
+  rendered when a test failed.
+- `vp test` runs once. `vp test watch` re-runs affected tests on save.

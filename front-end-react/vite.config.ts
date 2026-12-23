@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+import { playwright } from 'vite-plus/test/browser-playwright';
 
 // https://viteplus.dev/config/
 export default defineConfig({
@@ -26,6 +27,16 @@ export default defineConfig({
       typeCheck: true,
     },
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+  },
+  // Vitest: Browser Mode runs every test in a real Chromium (via Playwright), not a fake DOM
+  test: {
+    include: ['src/**/*.test.{ts,tsx}'],
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      headless: true,
+      instances: [{ browser: 'chromium' }],
+    },
   },
   plugins: lazyPlugins(() => [react()]),
 });

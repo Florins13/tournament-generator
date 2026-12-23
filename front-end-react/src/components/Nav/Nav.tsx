@@ -13,7 +13,9 @@ export function Nav() {
         <div className={styles.sectionTitle}>// NAVIGATION</div>
         {links.map((link) => (
           <a key={link.to} className={styles.item} href={link.to}>
-            <span className={styles.icon}>▶</span>
+            <span className={styles.icon} aria-hidden="true">
+              ▶
+            </span>
             <span>{link.label}</span>
           </a>
         ))}
