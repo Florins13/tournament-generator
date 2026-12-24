@@ -9,10 +9,14 @@ export function getTournaments(signal?: AbortSignal): Promise<Tournament[]> {
 }
 
 /** Was `NewTournamentService.createTournament`. */
-export function createTournament(tournament: CreateGenericTournament): Promise<NewTournament> {
+export function createTournament(
+  tournament: CreateGenericTournament,
+  signal?: AbortSignal,
+): Promise<NewTournament> {
   return apiFetch<NewTournament>('/genericTournament/createSinglePlayers', {
     method: 'POST',
     body: tournament,
+    signal,
   });
 }
 

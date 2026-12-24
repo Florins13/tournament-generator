@@ -1,0 +1,22 @@
+.commandLine {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.prompt {
+  color: var(--green);
+  text-shadow: var(--glow-green);
+}
+
+.cmd {
+  color: var(--cyan);
+}
+
+.args {
+  color: var(--dim);
+}

@@ -407,3 +407,50 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
 - **Pure helpers are easy to test.** `withScore`, `withCompletion` and `parseScore` are
   framework-free functions (Node tests). The component tests use a tiny stateful `Harness` parent
   to check that typing really flows up and back down.
+
+---
+
+## Step 9: NewTournament page
+
+### Angular → React mapping
+
+| Angular                                                 | React                                                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Class fields `cgt`, `player` + `[(ngModel)]`            | `useState` for `players` and `playerName` (controlled input)               |
+| `newTournament = signal<NewTournament \| undefined>()`  | `useState<NewTournament \| null>(null)`                                    |
+| `(keyup.enter)="addPlayer()"` + `(click)="addPlayer()"` | One `<form onSubmit>`: Enter and the button both submit it                 |
+| `this.cgt.listOfPlayers = [...list, this.player]`       | `setPlayers([...players, name])` (Angular code was already immutable here) |
+| `service.createTournament().subscribe(data => …)`       | `const created = await createTournament(…)` inside `startTransition`       |
+| `private subscription` field                            | `useRef<AbortController>()`: a mutable value that doesn't trigger renders  |
+| `ngOnDestroy() { subscription.unsubscribe() }`          | `useEffect(() => () => abortRef.current?.abort(), [])` (effect cleanup)    |
+| `@if (newTournament(); as nt)`                          | `{tournament && (…)}`                                                      |
+| `{{ (i + 1).toString().padStart(2, '0') }}`             | `{String(index + 1).padStart(2, '0')}` (it's just JS)                      |
+| Same `$ cmd path` header markup copied in 3 templates   | A `<CommandLine cmd args />` component                                     |
+
+### What I learned
+
+- **`useRef` = an instance field that isn't state.** Changing `ref.current` does **not**
+  re-render. Use it for things the UI doesn't display (timers, AbortControllers, DOM nodes).
+  State (`useState`) is for things that should re-render the screen.
+- **Effect cleanup is the `ngOnDestroy`.** `useEffect(fn, [])` runs after the first render. The
+  function **returned** by `fn` runs on unmount. Here the cleanup aborts the POST if you leave
+  the page mid-request. A test checks this by unmounting and asserting `signal.aborted`.
+- **StrictMode double-invokes effects in dev** (mount → cleanup → mount) to expose missing
+  cleanups. My effect survives that because aborting a `null` ref is a no-op.
+- **Async work in event handlers, not effects.** The POST is triggered by a click, so it lives in
+  the click handler. `useEffect` is for **synchronizing** with something external when the
+  component renders (Steps 10–11), not for reacting to user events.
+- **Aborting a previous request** before starting a new one mimics RxJS `switchMap`: a slow
+  first response can't overwrite a newer one.
+- **A `<form>` is free keyboard handling.** Enter submits it, so `(keyup.enter)` isn't needed.
+  `event.preventDefault()` stops the page reload.
+- **Duplicate names break keys.** Angular's `track p` silently misbehaves on duplicate names. In
+  React, duplicate `key`s cause a console warning and buggy reuse. I now reject duplicates (and
+  blank names), so the name is a valid key.
+- **Updating one item in a list immutably:**
+  `matches.map(m => (m.id === updated.id ? updated : m))`. That's the pattern for "edit a row",
+  using the `onChange` that `MatchBox` emits from Step 8.
+- **The functional updater** `setTournament(current => …)` computes the next state from the
+  latest one. It's safe even if several updates are queued before the next render.
+- **Testing keyboard input:** `userEvent.keyboard('{Enter}')` comes from
+  `vite-plus/test/browser/context` (Vitest's browser API). Locators cover `fill` and `click`.
