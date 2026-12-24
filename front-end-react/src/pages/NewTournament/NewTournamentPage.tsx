@@ -4,6 +4,7 @@ import { CommandLine } from '../../components/CommandLine/CommandLine';
 import { MatchBox } from '../../components/MatchBox/MatchBox';
 import type { GenericMatch } from '../../models/GenericMatch';
 import type { NewTournament } from '../../models/NewTournament';
+import { useTournaments } from '../../store/tournamentsContext';
 import styles from './NewTournamentPage.module.css';
 
 const GAME_TYPE = 'POOL';
@@ -16,6 +17,7 @@ export function NewTournamentPage() {
   const [tournament, setTournament] = useState<NewTournament | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { refresh } = useTournaments();
 
   // A ref is a mutable box that survives re-renders WITHOUT causing one (like a class field).
   const abortRef = useRef<AbortController | null>(null);
@@ -50,6 +52,7 @@ export function NewTournamentPage() {
           controller.signal,
         );
         setTournament(created);
+        refresh(); // the cached list is stale now: "invalidate" it so View shows the new one
       } catch (error) {
         if (controller.signal.aborted) return; // unmounted or replaced: ignore
         setRequestError(error instanceof Error ? error.message : 'GENERATION_FAILED');

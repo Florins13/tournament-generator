@@ -1,0 +1,17 @@
+.phasesRow {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.phaseCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phaseLabel {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 2px;
+}

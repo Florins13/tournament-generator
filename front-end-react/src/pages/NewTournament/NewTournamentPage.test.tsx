@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { userEvent } from 'vite-plus/test/browser/context';
+import type { ReactNode } from 'react';
 import { render } from 'vitest-browser-react';
 import type { NewTournament } from '../../models/NewTournament';
+import { TournamentsContext, type TournamentsStore } from '../../store/tournamentsContext';
 import { NewTournamentPage } from './NewTournamentPage';
 
 const generated: NewTournament = {
@@ -22,11 +24,23 @@ const generated: NewTournament = {
   ],
 };
 
+// A fake store via Context: the React version of `providers: [{ provide: StoreService, useValue }]`.
+const store: TournamentsStore = {
+  tournaments: Promise.resolve([]),
+  refresh: vi.fn(),
+  save: vi.fn(),
+};
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <TournamentsContext value={store}>{children}</TournamentsContext>
+);
+const renderPage = () => render(<NewTournamentPage />, { wrapper });
+
 describe('NewTournamentPage', () => {
+  afterEach(() => vi.clearAllMocks());
   afterEach(() => vi.restoreAllMocks());
 
   it('adds a player when pressing Enter', async () => {
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
 
     await screen.getByLabelText('player name').fill('Rita');
     await userEvent.keyboard('{Enter}'); // focus is still in the input after fill()
@@ -36,7 +50,7 @@ describe('NewTournamentPage', () => {
   });
 
   it('ignores blank names and rejects duplicates', async () => {
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
     const before = screen.getByRole('listitem').elements().length;
 
     await screen.getByRole('button', { name: '[ ADD ]' }).click();
@@ -49,18 +63,19 @@ describe('NewTournamentPage', () => {
 
   it('POSTs the players and renders the generated matches', async () => {
     const fetchSpy = vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(generated));
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
 
     await screen.getByRole('button', { name: '[ GENERATE_TOURNAMENT ]' }).click();
 
     await expect.element(screen.getByLabelText('Nuno score')).toBeVisible();
     const body: unknown = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
     expect(body).toMatchObject({ gameType: 'POOL', listOfPlayers: expect.arrayContaining(['Ze']) });
+    expect(store.refresh).toHaveBeenCalledOnce(); // cached list invalidated
   });
 
   it('lets you edit a generated match (state lifted to the page)', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(generated));
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
     await screen.getByRole('button', { name: '[ GENERATE_TOURNAMENT ]' }).click();
 
     await screen.getByLabelText('Nuno score').fill('4');
@@ -70,7 +85,7 @@ describe('NewTournamentPage', () => {
 
   it('shows an error when generation fails', async () => {
     vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 500 }));
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
 
     await screen.getByRole('button', { name: '[ GENERATE_TOURNAMENT ]' }).click();
 
@@ -83,7 +98,7 @@ describe('NewTournamentPage', () => {
       signal = init?.signal ?? undefined;
       return new Promise(() => {}); // never resolves
     });
-    const screen = await render(<NewTournamentPage />);
+    const screen = await renderPage();
     await screen.getByRole('button', { name: '[ GENERATE_TOURNAMENT ]' }).click();
 
     await screen.unmount();

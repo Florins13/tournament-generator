@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { render } from 'vitest-browser-react';
@@ -14,7 +14,14 @@ function renderAt(url: string) {
 const validToken = `h.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 3600 }))}.s`;
 
 describe('routes', () => {
-  afterEach(() => localStorage.clear());
+  // /home/* pages now fetch the tournament list through the store.
+  beforeEach(() => {
+    vi.spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(Response.json([])));
+  });
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
 
   it('redirects /home/* to /login when there is no token (auth middleware)', async () => {
     const screen = await renderAt('/home/view');
@@ -26,7 +33,9 @@ describe('routes', () => {
     localStorage.setItem(TOKEN_STORAGE_KEY, validToken);
     const screen = await renderAt('/home/view');
 
-    await expect.element(screen.getByRole('heading', { name: 'VIEW_ALL page' })).toBeVisible();
+    await expect
+      .element(screen.getByRole('heading', { name: /ls.*\.\/tournaments/ }))
+      .toBeVisible();
     await expect
       .element(screen.getByRole('link', { name: 'VIEW_ALL' }))
       .toHaveAttribute('aria-current', 'page');
@@ -36,7 +45,7 @@ describe('routes', () => {
     localStorage.setItem(TOKEN_STORAGE_KEY, validToken);
     const screen = await renderAt('/home/editTournament/42');
 
-    await expect.element(screen.getByText('EDIT_TOURNAMENT page (id=42)')).toBeVisible();
+    await expect.element(screen.getByRole('heading', { name: /tournament_id=42/ })).toBeVisible();
   });
 
   it('redirects unknown URLs to /login', async () => {

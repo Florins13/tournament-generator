@@ -454,3 +454,70 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
   latest one. It's safe even if several updates are queued before the next render.
 - **Testing keyboard input:** `userEvent.keyboard('{Enter}')` comes from
   `vite-plus/test/browser/context` (Vitest's browser API). Locators cover `fill` and `click`.
+
+## Step 10: Shared state with Context, `use()` + Suspense, View and Edit
+
+| Angular                                                          | React                                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `@Injectable({ providedIn: 'root' }) StoreService`               | `TournamentsContext` + a `<TournamentsProvider>` component that owns the state                                      |
+| `inject(StoreService)`                                           | `useTournaments()` custom hook (`use(TournamentsContext)` + a "no provider" error)                                  |
+| `providers: [StoreService]` on a component (scoped instance)     | Where you place `<TournamentsProvider>` in the tree (here: around `<Outlet/>` in `HomeLayout`)                      |
+| `TestBed` `{ provide: StoreService, useValue: fake }`            | `render(<Page/>, { wrapper })` with `<TournamentsContext value={fake}>`                                             |
+| `tournaments$ = this.http.get(...)` (cold Observable)            | `useState(() => getTournaments())`: the **Promise** is the state                                                    |
+| `@if (tournaments$ \| async; as list) { … } @else { loading }`   | `const list = use(promise)` inside `<Suspense fallback={<Loading/>}>`                                               |
+| `catchError` / an error branch in the template                   | `<ErrorBoundary fallback={...}>` (a class component, the only class left in React)                                  |
+| Calling `store.reload()` / re-subscribing                        | `refresh()` = `setTournaments(getTournaments())` (a new promise → everything reading it re-suspends)                |
+| `step = signal(-1)` + `setStep(i)` (accordion)                   | `const [openIndex, setOpenIndex] = useState(-1)`                                                                    |
+| Clickable `<div (click)>` card header                            | A real `<button aria-expanded>`: keyboard + screen reader support for free                                          |
+| `ActivatedRoute.snapshot.paramMap.get('id')`                     | `const { id } = useParams()`                                                                                        |
+| Re-fetch everything in `ngOnInit` to find one tournament         | Read the **shared** list (`use(store.tournaments)`) and `.find()` it; no extra request                              |
+| `[(ngModel)]` mutating the tournament that the store also holds  | A local **draft** in `useState(original)`; `replaceMatch()` returns a new object; the store is updated only on SAVE |
+| Component reused when only the route param changes (`:id` 1 → 2) | `<TournamentEditor key={id} />`: a new key **remounts** it, so the draft resets                                     |
+| Duplicated phases markup in View and Edit templates              | One `<Bracket phases onMatchChange? />` component (read-only when the callback is missing)                          |
+
+### What I learned
+
+- **Context is React's DI, but only for values, not construction.** There's no injector creating
+  services. A Provider component **owns** the state (with `useState`) and puts an object into
+  Context. Every component below it reads that object with `use(Context)`. Where you render the
+  Provider decides the scope, like `providers: []` on a component.
+- **Split the Context and the Provider into two files.** The `react/only-export-components`
+  lint rule wants files that export components to export _only_ components, so Fast Refresh
+  works. That's why there are `tournamentsContext.ts` (context + hook) and
+  `TournamentsProvider.tsx`.
+- **`useMemo` on the Provider's value** keeps the same object between renders, so consumers
+  don't re-render just because the Provider did.
+- **`use(promise)` + `<Suspense>` replaces the `async` pipe.** The component reads the promise as
+  if it were already resolved. While it's pending, React shows the nearest Suspense
+  `fallback`. If it rejects, the nearest ErrorBoundary renders instead. The loading and error UI
+  lives **outside** the component, in `<AsyncBoundary>`, so `TournamentList` only handles the
+  happy path.
+- **The promise must be stable.** `use(getTournaments())` directly in render would create a new
+  promise on every render and loop forever. Creating it once in the Provider's `useState(fn)`
+  lazy initializer (or in a cache or a router loader) is the rule.
+- **Unread promises need a `.catch`.** A promise nobody has `use()`d yet that rejects triggers
+  "unhandled rejection". `handled()` attaches a no-op catch. Consumers still see the error,
+  because `use()` reads the original promise.
+- **Error boundaries are still classes.** `static getDerivedStateFromError` has no hook
+  equivalent. I wrote one tiny class with a `fallback(error, reset)` render prop and never
+  needed another.
+- **Retrying = new promise + reset the boundary in the same render.** `refresh()` swaps the
+  promise, then `reset()` clears the error, so the children re-render and suspend on the
+  **new** request. That's also why `refresh` is a plain `setState` and not a transition:
+  a transition would be deferred, so the boundary would re-throw the old error.
+- **Transitions avoid flashing the fallback.** After a save, the store swaps in a new list promise
+  inside `startTransition`, so React keeps showing the current screen instead of the
+  "loading" fallback. `useTransition` in the Edit page gives `isPending` for the SAVE button.
+- **Cache invalidation is manual.** After creating a tournament, `NewTournamentPage` calls
+  `refresh()` so View doesn't show a stale list. Angular avoided this because each subscription
+  re-ran the HTTP call. A library like TanStack Query automates this, but I'm doing it by hand
+  to see what it solves.
+- **`useState(initial)` only reads `initial` once.** That's why a "draft copied from props" goes
+  stale when the props change (Angular's `linkedSignal` problem). The React fix is
+  `key={id}`: a different key means a different component instance with fresh state.
+- **StrictMode calls `useState` initializers twice in dev** (that's why dev shows 2 GET
+  requests). Production does it once.
+- **Testing:** View and Edit tests use the **real** Provider with a mocked `fetch`, so they test
+  the store too. NewTournament tests inject a fake store via the `wrapper` render option. A
+  never-resolving fetch (`new Promise(r => resolve = r)`) lets me assert the Suspense fallback,
+  then resolve it by hand.

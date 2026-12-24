@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { Header } from '../../components/Header/Header';
 import { Nav } from '../../components/Nav/Nav';
+import { TournamentsProvider } from '../../store/TournamentsProvider';
 import styles from './HomeLayout.module.css';
 
 export function HomeLayout() {
@@ -10,8 +11,11 @@ export function HomeLayout() {
       <div className={styles.body}>
         <Header />
         <main className={styles.main}>
-          {/* <router-outlet>: the matched child route renders here */}
-          <Outlet />
+          {/* Every /home/* page shares one tournaments store (scoped "DI") */}
+          <TournamentsProvider>
+            {/* <router-outlet>: the matched child route renders here */}
+            <Outlet />
+          </TournamentsProvider>
         </main>
         <footer className={styles.footer}>
           <span className={styles.footerPrompt}>$</span>
