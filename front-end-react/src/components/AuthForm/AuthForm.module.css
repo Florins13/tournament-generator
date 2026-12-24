@@ -1,0 +1,167 @@
+/* Shared by Login and Register (was `app.component.sass`, `@use`d by both components). */
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.panel {
+  width: 100%;
+  max-width: 460px;
+  border: 1px solid rgb(from var(--green) r g b / 0.2);
+  box-shadow:
+    0 0 12px rgb(from var(--green) r g b / 0.12),
+    inset 0 0 12px rgb(from var(--green) r g b / 0.04);
+  background: var(--bg-panel);
+  padding: 40px 48px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.title {
+  color: var(--green);
+  font-size: 16px;
+  font-weight: normal;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-shadow: var(--glow-green);
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+/* ─── Fields ─── */
+
+.field {
+  margin-bottom: 20px;
+}
+
+.label {
+  display: block;
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.prompt {
+  color: var(--green);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 4px;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-bottom-color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+  }
+
+  &::placeholder {
+    color: var(--dim);
+  }
+}
+
+.error {
+  color: var(--error);
+  font-size: 10px;
+  margin-top: 4px;
+  letter-spacing: 1px;
+
+  &::before {
+    content: '! ';
+  }
+}
+
+/* ─── Actions ─── */
+
+.forgot {
+  text-align: right;
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 4px;
+
+  &:hover {
+    color: var(--cyan);
+  }
+}
+
+.actions {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primaryButton {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid rgb(from var(--green) r g b / 0.4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 20px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.15s;
+
+  &:hover:not(:disabled) {
+    background: rgb(from var(--green) r g b / 0.08);
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgb(from var(--green) r g b / 0.3);
+    color: var(--white);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+.status {
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: center;
+  margin-top: 16px;
+}
+
+.footer {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--dim);
+  font-size: 11px;
+
+  & a {
+    color: var(--cyan);
+    text-decoration: none;
+    letter-spacing: 1px;
+
+    &:hover {
+      color: var(--white);
+    }
+  }
+}

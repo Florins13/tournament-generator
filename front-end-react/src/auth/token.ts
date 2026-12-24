@@ -13,3 +13,7 @@ export function isTokenValid(token: string, nowMs: number = Date.now()): boolean
     return false;
   }
 }
+
+export function setToken(token: string): void {
+  localStorage.setItem(TOKEN_STORAGE_KEY, token);
+}

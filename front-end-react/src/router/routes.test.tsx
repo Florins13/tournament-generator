@@ -19,7 +19,7 @@ describe('routes', () => {
   it('redirects /home/* to /login when there is no token (auth middleware)', async () => {
     const screen = await renderAt('/home/view');
 
-    await expect.element(screen.getByRole('heading', { name: 'LOGIN page' })).toBeVisible();
+    await expect.element(screen.getByRole('heading', { name: 'TOURNAMENT.GEN' })).toBeVisible();
   });
 
   it('renders the child page inside the home layout when the token is valid', async () => {
@@ -42,6 +42,6 @@ describe('routes', () => {
   it('redirects unknown URLs to /login', async () => {
     const screen = await renderAt('/does-not-exist');
 
-    await expect.element(screen.getByRole('heading', { name: 'LOGIN page' })).toBeVisible();
+    await expect.element(screen.getByRole('heading', { name: 'TOURNAMENT.GEN' })).toBeVisible();
   });
 });

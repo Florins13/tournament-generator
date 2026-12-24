@@ -255,19 +255,19 @@ same locator style, but a real DOM instead of a simulated one.
 
 ### Angular → React mapping
 
-| Angular                                                     | React (plain TypeScript)                                                     |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `HttpClient` (`provideHttpClient()`)                        | Browser `fetch`, wrapped once in `api/http.ts` → `apiFetch<T>()`             |
-| `HttpInterceptorFn` (`withInterceptors([authInterceptor])`) | Inside `apiFetch`: reads the token and adds `Authorization: Bearer …`        |
-| `http.get<T>(url)`                                          | `apiFetch<T>(path)`                                                          |
-| `http.post<T>(url, body, { headers })`                      | `apiFetch<T>(path, { method: 'POST', body, headers })`                       |
-| `HttpErrorResponse` on 4xx/5xx                              | `ApiError` (`status`, `body`), which we throw ourselves                      |
-| `Observable<T>` (cold, lazy, needs `subscribe()`)           | `Promise<T>` (runs immediately, `await` it)                                  |
-| `subscription.unsubscribe()` / `takeUntilDestroyed()`       | `AbortController` + `signal` passed to `fetch`                               |
-| `@Injectable({ providedIn: 'root' }) class XService`        | A module exporting functions: `api/auth.ts`, `api/tournaments.ts`, …         |
-| `private http = inject(HttpClient)`                         | `import { apiFetch } from './http'`                                          |
-| `HttpTestingController` / `provideHttpClientTesting()`      | `vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(…))`           |
-| `enum LegumesType { … }`                                    | `const LegumeType = { … } as const` + `type LegumeType = …` (see below)      |
+| Angular                                                     | React (plain TypeScript)                                                |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `HttpClient` (`provideHttpClient()`)                        | Browser `fetch`, wrapped once in `api/http.ts` → `apiFetch<T>()`        |
+| `HttpInterceptorFn` (`withInterceptors([authInterceptor])`) | Inside `apiFetch`: reads the token and adds `Authorization: Bearer …`   |
+| `http.get<T>(url)`                                          | `apiFetch<T>(path)`                                                     |
+| `http.post<T>(url, body, { headers })`                      | `apiFetch<T>(path, { method: 'POST', body, headers })`                  |
+| `HttpErrorResponse` on 4xx/5xx                              | `ApiError` (`status`, `body`), which we throw ourselves                 |
+| `Observable<T>` (cold, lazy, needs `subscribe()`)           | `Promise<T>` (runs immediately, `await` it)                             |
+| `subscription.unsubscribe()` / `takeUntilDestroyed()`       | `AbortController` + `signal` passed to `fetch`                          |
+| `@Injectable({ providedIn: 'root' }) class XService`        | A module exporting functions: `api/auth.ts`, `api/tournaments.ts`, …    |
+| `private http = inject(HttpClient)`                         | `import { apiFetch } from './http'`                                     |
+| `HttpTestingController` / `provideHttpClientTesting()`      | `vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(…))`      |
+| `enum LegumesType { … }`                                    | `const LegumeType = { … } as const` + `type LegumeType = …` (see below) |
 
 ### What I learned
 
@@ -280,7 +280,7 @@ same locator style, but a real DOM instead of a simulated one.
   functions. For things that should be **scoped** or swappable (like the tournaments store), React
   uses **Context** (Step 10), which is the closest thing to a component-level `providers: []`.
 - **Promises vs Observables.** An HTTP call emits one value, so a Promise fits perfectly.
-  No `subscribe`, no forgetting to unsubscribe. The catch: a Promise starts *immediately*,
+  No `subscribe`, no forgetting to unsubscribe. The catch: a Promise starts _immediately_,
   while an Observable waits until subscribed. Cancellation is explicit with `AbortController`.
   That matters in React to ignore responses for a component that's gone (Step 9–10).
 - **Interceptors become function composition.** Instead of a chain registered at bootstrap,
@@ -298,3 +298,64 @@ same locator style, but a real DOM instead of a simulated one.
 - **Small cleanups while porting:** the legumes URL is no longer hardcoded
   (`http://localhost:8080`) and uses `environment.apiUrl`. The "update tournament" POST, which
   was inlined in a component, now lives in `api/tournaments.ts`.
+
+---
+
+## Step 7: Forms (Login and Register)
+
+React has **no forms module**. There are two idiomatic ways, and I used one per page to compare them.
+
+### Angular → React mapping
+
+| Angular (Reactive Forms)                                | React                                                                                |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `fb.group({ username: ['', Validators.required] })`     | Login: nothing (uncontrolled inputs). Register: `useState<RegisterValues>({...})`    |
+| `formControlName="username"`                            | Login: `name="username"`. Register: `value` + `onChange` (a "controlled input")      |
+| `(ngSubmit)="onSubmit()"`                               | Login: `<form action={formAction}>`. Register: `onSubmit` + `event.preventDefault()` |
+| `this.loginForm.value`                                  | Login: `formData.get('username')`. Register: the `values` state                      |
+| `Validators.required/email`                             | Plain `if` checks, returning error strings                                           |
+| Cross-field `ValidatorFn` (`confirmedValidator`)        | Just another line in `validateRegister()` (it already sees all values)               |
+| `control.touched` / `markAllAsTouched()`                | A `touched` state object set in `onBlur` / on submit (by hand)                       |
+| `@if (control.touched && control.errors?.['required'])` | `{error && <div role="alert">{error}</div>}`                                         |
+| Loading flag + `finalize()`                             | `isPending` from `useActionState` / `useTransition`                                  |
+| `router.navigate(['/home/view'])` (`inject(Router)`)    | `const navigate = useNavigate(); navigate('/home/view')`                             |
+| `routerLink="/register"`                                | `<Link to="/register">`                                                              |
+| Repeated label/input/error markup in the template       | A `TextField` component (props + `{...rest}` forwarded to `<input>`)                 |
+| `@use "app/app.component"` to share styles              | Both pages import the same `AuthForm.module.css`                                     |
+
+### What I learned
+
+- **Controlled vs uncontrolled inputs.** _Controlled_ (Register): React state holds the value
+  and every keystroke calls `setValues`. That's most like a `FormGroup`: you always know the
+  current value, so live validation is easy. _Uncontrolled_ (Login): the DOM keeps the value, and
+  React only reads it on submit through `FormData`. Less code, fewer re-renders.
+- **React 19 Actions** (`useActionState`). You pass a function to `<form action>`, and React calls
+  it with the `FormData` and gives you `[state, formAction, isPending]`. The action's return
+  value becomes the next state (errors, etc.). It's like a small reducer for one submit, with a
+  built-in loading flag. `useFormStatus()` can read the same pending state from a nested child
+  (e.g. a reusable submit button).
+- **Gotcha:** after an action finishes, React **resets the uncontrolled form**. To keep the
+  username after a failed login, the action returns it and the input uses
+  `defaultValue={state.username}`.
+- **Validation is just a function.** `validateRegister(values)` returns `{ field: 'MESSAGE' }`.
+  It's **derived on every render** (like a `computed`), never stored in state, so it can't go
+  stale. Being framework-free, it's unit-tested in Node. Angular's `confirmedValidator` needed
+  `setErrors` on another control; here it's one `if`.
+- **`touched` is your job.** Angular tracks pristine/dirty/touched for you. In React I keep a
+  `touched` object, set it in `onBlur`, and set all fields on submit (`markAllAsTouched`).
+- **Immutable updates:** `setValues(prev => ({ ...prev, [name]: value }))`. You always create
+  a new object, because React compares by reference to decide whether to re-render.
+- **`useTransition`** gives `isPending` for any async work started from an event handler
+  (Register). `useActionState` already includes it (Login).
+- **Props spreading** (`{...bind('email')}`) replaced `formControlName`: a small helper returns
+  `name`, `value`, `onChange`, `onBlur` and `error`, and the spread passes them all to `TextField`.
+- **`useId()`** generates a stable unique id to connect `<label htmlFor>` and `<input id>`, and
+  `aria-describedby` to the error.
+- **The linter catches real bugs:** `formData.get()` returns `string | File | null`, and type-aware
+  Oxlint flagged `String(value)` as possibly `"[object File]"`, so I narrowed it with `typeof`.
+- **Test gotchas:** Playwright's `getByLabel` matches the full label text (my decorative `> `
+  span broke it, so it moved outside `<label>`). `toHaveTextContent('x')` compares the **whole**
+  text exactly in Vitest 5.
+- **Small UX improvements over the Angular version:** the login failure shows
+  `INVALID_CREDENTIALS` instead of nothing, the button shows a pending label, register shows a
+  success/error message instead of `console.log`, and an invalid email now shows `EMAIL_INVALID`.
