@@ -248,3 +248,53 @@ same locator style, but a real DOM instead of a simulated one.
 - An alternative guard style is a `<RequireAuth>` wrapper component that renders
   `<Navigate to="/login" />`. That works, but it runs _after_ rendering starts. Middleware runs
   _before_ anything loads, which is closer to Angular's `canActivate`.
+
+---
+
+## Step 6: HTTP layer (no HttpClient, no DI)
+
+### Angular → React mapping
+
+| Angular                                                     | React (plain TypeScript)                                                     |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `HttpClient` (`provideHttpClient()`)                        | Browser `fetch`, wrapped once in `api/http.ts` → `apiFetch<T>()`             |
+| `HttpInterceptorFn` (`withInterceptors([authInterceptor])`) | Inside `apiFetch`: reads the token and adds `Authorization: Bearer …`        |
+| `http.get<T>(url)`                                          | `apiFetch<T>(path)`                                                          |
+| `http.post<T>(url, body, { headers })`                      | `apiFetch<T>(path, { method: 'POST', body, headers })`                       |
+| `HttpErrorResponse` on 4xx/5xx                              | `ApiError` (`status`, `body`), which we throw ourselves                      |
+| `Observable<T>` (cold, lazy, needs `subscribe()`)           | `Promise<T>` (runs immediately, `await` it)                                  |
+| `subscription.unsubscribe()` / `takeUntilDestroyed()`       | `AbortController` + `signal` passed to `fetch`                               |
+| `@Injectable({ providedIn: 'root' }) class XService`        | A module exporting functions: `api/auth.ts`, `api/tournaments.ts`, …         |
+| `private http = inject(HttpClient)`                         | `import { apiFetch } from './http'`                                          |
+| `HttpTestingController` / `provideHttpClientTesting()`      | `vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(…))`           |
+| `enum LegumesType { … }`                                    | `const LegumeType = { … } as const` + `type LegumeType = …` (see below)      |
+
+### What I learned
+
+- **React has no HTTP client.** You use the platform's `fetch`. Raw `fetch` has two
+  differences from HttpClient that matter: it **does not reject on 404/500** (only on network
+  failure) and it doesn't do JSON for you. A ~50-line wrapper fixes both, and it's also the
+  natural place for interceptor logic.
+- **No DI container.** An ES module is already a singleton: it's evaluated once, and every
+  `import` gets the same instance. So `providedIn: 'root'` services become plain modules of
+  functions. For things that should be **scoped** or swappable (like the tournaments store), React
+  uses **Context** (Step 10), which is the closest thing to a component-level `providers: []`.
+- **Promises vs Observables.** An HTTP call emits one value, so a Promise fits perfectly.
+  No `subscribe`, no forgetting to unsubscribe. The catch: a Promise starts *immediately*,
+  while an Observable waits until subscribed. Cancellation is explicit with `AbortController`.
+  That matters in React to ignore responses for a component that's gone (Step 9–10).
+- **Interceptors become function composition.** Instead of a chain registered at bootstrap,
+  every request goes through `apiFetch`, which adds the base URL, headers and token. In my
+  wrapper an explicit `Authorization` header (Basic auth on login) wins over the stored token.
+- **`erasableSyntaxOnly`** (in the Vite+ tsconfig) forbids TypeScript features that emit
+  JavaScript: `enum`, `namespace`, and constructor **parameter properties**
+  (`constructor(readonly status: number)`). That's why `ApiError` declares its fields explicitly
+  and the enum became an `as const` object + union type. The upside is that the code stays
+  "TypeScript = JavaScript + types", which Node and browsers can run with types stripped.
+- **Testing without TestBed.** Services are just functions, so tests call them directly and
+  replace `fetch` with `vi.spyOn`. Responses are real `Response` objects (`Response.json(…)`).
+  Node has no `localStorage`, so `vi.stubGlobal` provides a fake. `vi.unstubAllGlobals()`
+  and `vi.restoreAllMocks()` clean up afterwards.
+- **Small cleanups while porting:** the legumes URL is no longer hardcoded
+  (`http://localhost:8080`) and uses `environment.apiUrl`. The "update tournament" POST, which
+  was inlined in a component, now lives in `api/tournaments.ts`.
