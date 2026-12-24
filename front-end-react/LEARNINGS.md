@@ -359,3 +359,51 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
 - **Small UX improvements over the Angular version:** the login failure shows
   `INVALID_CREDENTIALS` instead of nothing, the button shows a pending label, register shows a
   success/error message instead of `console.log`, and an invalid email now shows `EMAIL_INVALID`.
+
+---
+
+## Step 8: Presentational components (Phase and MatchBox)
+
+### Angular → React mapping
+
+| Angular                                                | React                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `game = input.required<GenericMatch>()`                | `function MatchBox({ match }: { match: GenericMatch })` (required prop)    |
+| `phase = input<GenericMatch[]>()`                      | `matches: GenericMatch[]` (optional would be `matches?:`)                  |
+| `output()` / `EventEmitter`                            | A callback prop: `onChange?: (match: GenericMatch) => void`                |
+| `[(ngModel)]="game().resultOne"` (mutates the input)   | `value={match.resultOne ?? ''}` + `onChange={… onChange({ ...match, … })}` |
+| `@for (m of matches; track m.id) { <app-match-box/> }` | `{matches.map(m => <MatchBox key={m.id} match={m} />)}`                    |
+| `track m.id`                                           | `key={m.id}`                                                               |
+| `{{ game().playerOne ?? 'TBD' }}`                      | `{match.playerOne ?? 'TBD'}`                                               |
+| `[disabled]="game().complete"`                         | `disabled={match.complete}`                                                |
+| `(blur)="checkIsMatchComplete(game())"`                | `onBlur={() => onChange?.(withCompletion(match))}`                         |
+| `:host { display: flex }`                              | No host element: style the component's root `<div>`                        |
+| `imports: [MatchBoxComponent]` in Phase                | `import { MatchBox } from '../MatchBox/MatchBox'`                          |
+
+### What I learned
+
+- **Data flows down, events flow up.** The Angular `MatchBox` silently **mutated the object it
+  received** (`[(ngModel)]` on `game().resultOne`), so it changed the parent's/store's data
+  behind its back. That works in Angular because change detection walks the tree anyway. In React,
+  **props are read-only**. The child asks the parent to change things by calling
+  `onChange(newMatch)`, and the parent owns the state (**lifting state up**).
+- **Why mutation breaks React:** React decides what to re-render by comparing references
+  (`Object.is`). If you mutate `match.resultOne = 3`, the object is the same reference, so React
+  thinks nothing changed and the UI goes stale. So every update creates a new object:
+  `{ ...match, resultOne: 3 }`.
+- **Callback props replace `output()`.** No `EventEmitter`, no `(event)="…"` binding syntax. A
+  function is passed like any other prop and the child calls it. `Phase` just **forwards**
+  `onMatchChange` to each `MatchBox` ("prop drilling"; Context helps when it gets deep).
+- **An optional callback = a mode switch.** Without `onChange`, `MatchBox` renders read-only.
+  The View page will show matches without being able to edit the shared data by accident
+  (which the Angular version could do).
+- **`key` = `track`.** It tells React which list item is which between renders, so the
+  right input keeps focus and state. Use a stable id, not the array index.
+- **Lists are just `.map()`.** No `@for` / `@if` control flow: JSX takes any JavaScript
+  expression, so `array.map()`, `&&` and ternaries do the job.
+- **Number inputs give strings.** `ngModel` converted `''` to `null` for you. In React,
+  `parseScore('')` → `null` does it by hand. I changed the model to `resultOne: number | null`
+  so the type tells the truth.
+- **Pure helpers are easy to test.** `withScore`, `withCompletion` and `parseScore` are
+  framework-free functions (Node tests). The component tests use a tiny stateful `Harness` parent
+  to check that typing really flows up and back down.

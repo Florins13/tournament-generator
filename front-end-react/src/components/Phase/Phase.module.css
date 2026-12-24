@@ -1,0 +1,6 @@
+/* Angular styled `:host`. React components have no host element, so the root div gets the class. */
+.phase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

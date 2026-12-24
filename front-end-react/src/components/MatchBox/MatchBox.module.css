@@ -1,0 +1,74 @@
+.matchBox {
+  border: 1px solid var(--border);
+  box-shadow:
+    0 0 12px rgb(from var(--border) r g b / 0.12),
+    inset 0 0 12px rgb(from var(--border) r g b / 0.04);
+  background: var(--bg-surface);
+  width: 160px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: rgb(from var(--cyan) r g b / 0.3);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.player {
+  color: var(--white);
+  font-size: 11px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score {
+  width: 32px;
+  background: transparent;
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  border-bottom: 1px solid rgb(from var(--border) r g b / 0.8);
+  text-align: center;
+  padding: 2px 0;
+  outline: none;
+  text-shadow: var(--glow-green);
+  /* Hides the spinner arrows (Firefox); the ::-webkit rules below do it for Chromium/Safari */
+  appearance: textfield;
+
+  &:focus {
+    border-bottom-color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+  }
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  &:disabled,
+  &:read-only {
+    color: var(--dim);
+    text-shadow: none;
+    cursor: not-allowed;
+  }
+}
