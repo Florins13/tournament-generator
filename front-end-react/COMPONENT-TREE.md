@@ -56,6 +56,21 @@ flowchart TD
 **Rule of thumb:** data flows **down** as props/context; changes flow **up** as callbacks.
 Green boxes own state. Everything else only receives props and re-renders.
 
+## 2b. `/legumes` (outside `/home`, no Provider, no guard)
+
+```mermaid
+flowchart TD
+    RP["&lt;RouterProvider&gt;"] --> LP["LegumesPage<br/><b>STATE (via useResource): value, isLoading, error, version</b><br/><b>STATE: rows (editable copy), source, log, loggedSummary, actionError</b><br/>DERIVED: stats, summary"]
+    LP --> CL["CommandLine"]
+    LP --> LD["Loading (while isLoading)"]
+    LP --> ST["Stat ×4 (props only)"]
+    LP --> CF["CreateLegumeForm<br/><b>STATE: legume, touched, error, isPending</b><br/>DERIVED: errors, invalid"]
+    CF -. "onCreated() ↑ = reload()" .-> LP
+
+    classDef state fill:#12391f,stroke:#00ff88,color:#fff;
+    class LP,CF state;
+```
+
 ## 3. Who owns what
 
 | State                             | Owner                                      | Who reads it                         | Who changes it                       |

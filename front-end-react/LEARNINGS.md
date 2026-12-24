@@ -521,3 +521,63 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
   the store too. NewTournament tests inject a fake store via the `wrapper` render option. A
   never-resolving fetch (`new Promise(r => resolve = r)`) lets me assert the Suspense fallback,
   then resolve it by hand.
+
+## Step 11: Signals ↔ hooks (Legumes demo)
+
+| Angular (signals)                                                | React (hooks)                                                                                               |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `signal(x)` / `.set()` / `.update(fn)`                           | `const [x, setX] = useState(x)` / `setX(v)` / `setX(prev => …)`                                             |
+| Reading a signal: `count()`                                      | Reading state: `count` (a plain value for this render)                                                      |
+| `computed(() => …)`                                              | A plain `const` computed during render (`legumeStats(rows)`). `useMemo` only if it's expensive              |
+| `effect(() => …)` that writes another signal                     | **Not an effect.** Compare with the previous value and update during render (Oxlint: `set-state-in-effect`) |
+| `effect()` that talks to the outside world                       | `useEffect(fn, [deps])` + a cleanup function (the fetch inside `useResource`)                               |
+| Automatic dependency tracking                                    | An explicit dependency array: `[loader, version]`                                                           |
+| `untracked(() => log.update(…))`                                 | `setLog(prev => …)`: the functional updater reads state without making it a dependency                      |
+| `linkedSignal(() => resource.value())`                           | `useState(copy)` + "if the source changed, reset the copy" during render (or `key` to remount)              |
+| `httpResource(url)` → `.value()/.isLoading()/.error()/.reload()` | A custom hook `useResource(loader, default)` → `{ value, isLoading, error, reload }`                        |
+| `form(model, schema)` + `required()` + `[formField]`             | One `useState` model + `touched` + a pure `validateLegume()`; `value` / `onChange` on each input            |
+| `form().invalid()` / `field().errors()`                          | `const errors = validateLegume(legume)` derived on every render, never stored                               |
+| `BehaviorSubject` + `switchMap` + `async` pipe                   | No equivalent needed: bump a state value (`version`) and the effect re-runs, aborting the previous request  |
+| `Object.values(LegumesType)` (enum)                              | `Object.values(LegumeType)` (`as const` object): same, without runtime enum code                            |
+
+### What I learned
+
+- **Signals are fine-grained; React is component-grained.** Changing a signal updates only the
+  template bindings that read it. Calling `setState` re-runs the **whole component function**,
+  and JSX is diffed against the previous result. That's why a "computed" in React is just a
+  variable: it's recalculated each time the function runs.
+- **`useMemo` is an optimization, not `computed()`.** Use it for expensive calculations or when
+  an object or function must keep the same identity (Step 10's context value). The **React
+  Compiler** can add memoization automatically. Oxlint's notes mention when it would skip a
+  component.
+- **Most Angular `effect()`s are not `useEffect`s.** My first translation,
+  `useEffect(() => setLog(…), [summary])`, was flagged by Oxlint. It renders, paints, runs the
+  effect, then renders again. Angular warns about the same thing (that's why it needs
+  `untracked`). The React fix is to react to the change **during render**:
+  `if (summary !== loggedSummary) { setLoggedSummary(summary); setLog(…) }`.
+- **`useEffect` is for synchronizing with things outside React**: network, timers,
+  subscriptions, the DOM. `useResource` is the textbook case. Start in the effect, cancel in the
+  cleanup. The cleanup runs before the next run **and** on unmount, so a fast `reload()` aborts
+  the stale request (what `switchMap` did).
+- **Dependency arrays are explicit and compared with `Object.is`.** Angular tracks what you
+  read. React re-runs when something in `[deps]` is a **different value**. An inline arrow or
+  a `[]` literal is a new value every render, so stable references matter: module-level
+  functions, module-level constants (`NO_LEGUMES`), and `useCallback` (`reload`).
+- **`linkedSignal` = "a writable copy that resets when the source changes".** React has two
+  patterns. Use `key={…}` to remount (Step 10's editor), or keep the previous source in state
+  and reset when it differs (this page). Both avoid an effect.
+- **A custom hook is just a function whose name starts with `use` and calls other hooks.** It's
+  how you share **stateful logic** (React has no services that hold per-component state). Each
+  component that calls `useResource` gets its own independent state.
+- **Two ways to fetch, both core React:**
+  - `useEffect` + state (`useResource`): you render `isLoading` and `error` yourself, and it
+    works anywhere.
+  - `use(promise)` + Suspense + ErrorBoundary (Step 10): loading and error UI live outside the
+    component, but the promise must be cached somewhere stable.
+- **Signal Forms ↔ controlled forms.** The model is one state object, `onChange` writes it, the
+  validation schema is a pure function, and `invalid` is derived. No form library needed for
+  this size.
+- **Testing a hook:** `renderHook()` from `vitest-browser-react` plus
+  `expect.poll(() => result.current.x)` to wait for async state.
+- **A tiny in-memory backend in a test** (`mockBackend`: GET lists, POST/PATCH mutate) makes
+  "mutate → reload → UI shows the new data" tests realistic without a server.
