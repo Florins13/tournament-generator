@@ -1,7 +1,7 @@
 **/node_modules
 **/target
 **/dist
-**/.angular
+**/.vitest
 .git
 .idea
 IMG_DB

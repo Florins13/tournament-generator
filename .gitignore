@@ -31,55 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
-/Front-End/.angular
-
-
-# See http://help.github.com/ignore-files/ for more about ignoring files.
-
-# compiled output
-/Front-End/dist
-/Front-End/tmp
-/Front-End/out-tsc
-# Only exists if Bazel was run
-/Front-End/bazel-out
-
-# dependencies
-/Front-End/node_modules
-
-# profiling files
-/Front-End/chrome-profiler-events*.json
-/Front-End/speed-measure-plugin*.json
-
-# IDEs and editors
-/Front-End/.idea
-/Front-End/.project
-/Front-End/.classpath
-/Front-End/.c9/
-/Front-End/*.launch
-/Front-End/.settings/
-/Front-End/*.sublime-workspace
-
-# IDE - VSCode
-/Front-End/.vscode/*
-/Front-End/!.vscode/settings.json
-/Front-End/!.vscode/tasks.json
-/Front-End/!.vscode/launch.json
-/Front-End/!.vscode/extensions.json
-/Front-End/.history/*
-
-# misc
-/Front-End/.sass-cache
-/Front-End/connect.lock
-/Front-End/coverage
-/Front-End/libpeerconnection.log
-/Front-Endnpm-debug.log
-/Front-Endyarn-error.log
-/Front-Endtestem.log
-/Front-End/typings
-
-# System Files
-/Front-End/.DS_Store
-/Front-End/Thumbs.db
 /notes
 
 ### H2 dev database ###

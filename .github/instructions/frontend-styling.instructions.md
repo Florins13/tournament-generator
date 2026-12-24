@@ -1,195 +1,70 @@
 ---
-applyTo: "front-end/**/*.{sass,scss,css,html}"
+applyTo: "front-end/**/*.css"
 ---
 
-# Frontend Styling & Template Best Practices (Angular 19+)
+# Frontend Styling Best Practices (CSS Modules)
 
-## Styling — SASS (Indented Syntax)
+## Approach
 
-This project uses **SASS indented syntax** (`.sass` files, not `.scss`).
+- **Plain CSS** only — no Sass, Tailwind or CSS-in-JS libraries.
+- Global styles live in `src/index.css`: theme custom properties (`:root`), reset, scrollbar, utility classes.
+- Component styles live in a **CSS Module** next to the component: `MatchBox/MatchBox.module.css`, imported as `import styles from './MatchBox.module.css'` and used as `className={styles.box}`.
+- CSS Modules scope class names per file (the equivalent of Angular `ViewEncapsulation`), so short class names are fine.
 
-### Global Styles & Variables
+## Theme & Variables
 
-- Define colour palette, typography, and spacing variables in `src/styles.sass`:
-  ```sass
-  $primary: #28E7D7
-  $secondary: #00057A
-  $white: #FFFFFF
-  $accent: #137AA0
+- Use the custom properties from `:root` — never hardcode colours:
+  ```css
+  .title {
+    color: var(--green);
+    text-shadow: var(--glow-green);
+    border: 1px solid var(--border);
+  }
   ```
-- Import global variables in component styles:
-  ```sass
-  @import "src/styles"
+- Derive translucent colours with relative colour syntax instead of new hex values:
+  ```css
+  background: rgb(from var(--cyan) r g b / 0.06);
   ```
-- Never hardcode colours or magic numbers — always use variables.
+- Add new theme values to `:root` in `index.css` rather than defining them per component.
 
-### Component Styles
+## Class Names
 
-- Use **component-scoped styles** (Angular's `ViewEncapsulation`) — each component has its own `.sass` file.
-- Keep selectors flat and simple — avoid deep nesting (≤ 3 levels):
-  ```sass
-  // ✅ Flat
-  .match-box
-    padding: 8px
-    &__title
-      font-weight: bold
-
-  // ❌ Over-nested
-  .phase
-    .matches
-      .match-box
-        .title
-          font-weight: bold
+- Use **camelCase** class names so they read naturally in TSX (`styles.matchesGrid`, not `styles['matches-grid']`).
+- Combine classes with a template string or array join; no extra library:
+  ```tsx
+  <div className={`${styles.box} ${match.complete ? styles.complete : ''}`} />
   ```
-- Use **BEM naming** (Block__Element--Modifier) for class names when component styles grow complex:
-  ```sass
-  .tournament-card
-    &__header
-      font-size: 1.2rem
-    &__body
-      padding: 16px
-    &--active
-      border-color: $primary
-  ```
+- Prefer state classes (`.complete`, `.active`) or attributes (`[aria-expanded='true']`, `:disabled`) over inline `style`.
 
-### Layout
+## Nesting & Selectors
 
-- Prefer **CSS Grid** or **Flexbox** for layout — avoid `float` and absolute positioning for layout purposes.
-- Use consistent spacing units — define a spacing scale in variables:
-  ```sass
-  $spacing-xs: 4px
-  $spacing-sm: 8px
-  $spacing-md: 16px
-  $spacing-lg: 24px
-  $spacing-xl: 32px
+- Native CSS nesting is allowed; keep it shallow (≤ 2 levels), mostly for `&:hover`, `&:focus`, `&::placeholder`:
+  ```css
+  .input {
+    border-bottom: 1px solid var(--border);
+
+    &:focus {
+      border-bottom-color: var(--cyan);
+    }
+  }
   ```
-- Use `rem` or `em` for font sizes and spacing — avoid `px` for typography.
+- Do not style by element type inside modules (`div span {}`); give the element a class.
+- For `NavLink` active styles, use its `className={({ isActive }) => ...}` callback with a module class, not `:global(.active)`.
+- Use `:global(...)` only when styling markup you don't control; global utility classes (e.g. `blink`) come from `index.css`.
+
+## Layout
+
+- Use **Flexbox** or **Grid**; avoid floats and absolute positioning for layout.
 - Design mobile-first with `min-width` media queries.
 
-### Angular Material
+## General Rules
 
-- When using Material components, customise via the theming API — do not override Material CSS classes with `!important`.
-- Wrap Material components in project-specific components if custom behaviour is needed.
+- No `!important` — fix specificity instead.
+- Remove unused classes (an unused class in a module is dead code).
+- Keep native form controls themed: `color-scheme: dark` is set globally, and Chrome autofill is handled in `index.css`.
 
-### General Rules
+## Accessibility
 
-- No `!important` — fix specificity issues properly.
-- Remove unused styles — dead CSS increases bundle size.
-- Use shorthand properties where appropriate: `margin`, `padding`, `border`, `font`.
-- Prefer CSS custom properties (`--var-name`) for values that change dynamically (e.g., themes).
-
----
-
-## Angular Templates (HTML) — Modern Control Flow
-
-### Native Control Flow (Required)
-
-- Use `@if`, `@for`, `@switch` — **not** `*ngIf`, `*ngFor`, `*ngSwitch`:
-  ```html
-  @if (user.hasValue()) {
-    <h2>{{ user.value().name }}</h2>
-  } @else if (user.isLoading()) {
-    <p>Loading...</p>
-  } @else {
-    <p>Could not load user</p>
-  }
-  ```
-
-- `@for` requires a `track` expression — always use the item's unique identifier:
-  ```html
-  @for (match of phase().matches; track match.id) {
-    <app-match-box [game]="match" />
-  } @empty {
-    <p>No matches in this phase.</p>
-  }
-  ```
-
-- Use `@switch` for multi-branch conditional rendering:
-  ```html
-  @switch (phase().status) {
-    @case ('ACTIVE') { <span class="badge active">Active</span> }
-    @case ('COMPLETED') { <span class="badge done">Done</span> }
-    @default { <span class="badge">Unknown</span> }
-  }
-  ```
-
-### Deferrable Views
-
-- Use `@defer` to lazy-load heavy sections and improve initial load:
-  ```html
-  @defer (on viewport) {
-    <app-tournament-bracket [data]="bracketData()" />
-  } @placeholder {
-    <p>Scroll down to see the bracket</p>
-  } @loading (minimum 300ms) {
-    <p>Loading bracket...</p>
-  }
-  ```
-
-### Template Structure
-
-- Keep templates **concise** — if a template exceeds ~50 lines, extract sections into child components.
-- Use `<ng-container>` when you need a structural wrapper without adding DOM elements.
-
-### Data Binding
-
-- Read signals directly in templates — no pipe needed:
-  ```html
-  <!-- ✅ Signal — just call the function -->
-  <h2>{{ tournamentCount() }}</h2>
-
-  <!-- ✅ Signal input -->
-  <span>{{ game().playerOne }}</span>
-  ```
-- Do **NOT** use `ngClass` — use `class` bindings:
-  ```html
-  <!-- ✅ -->
-  <div [class.active]="isActive()" [class.complete]="match().complete">
-
-  <!-- ❌ -->
-  <div [ngClass]="{'active': isActive(), 'complete': match().complete}">
-  ```
-- Do **NOT** use `ngStyle` — use `style` bindings:
-  ```html
-  <!-- ✅ -->
-  <div [style.width.%]="progress()">
-
-  <!-- ❌ -->
-  <div [ngStyle]="{'width.%': progress()}">
-  ```
-- Avoid function calls in template expressions — use `computed()` signals or pipes instead:
-  ```html
-  <!-- ❌ Called on every change detection cycle -->
-  <span>{{ getFormattedDate(match.date) }}</span>
-
-  <!-- ✅ Use a pipe or computed signal -->
-  <span>{{ match.date | date:'short' }}</span>
-  <span>{{ formattedDate() }}</span>
-  ```
-
-### Self-Closing Tags
-
-- Use self-closing tags for components without content:
-  ```html
-  <!-- ✅ -->
-  <app-match-box [game]="match" />
-
-  <!-- ❌ Unnecessary closing tag -->
-  <app-match-box [game]="match"></app-match-box>
-  ```
-
-### Images
-
-- Use `NgOptimizedImage` for all static images:
-  ```html
-  <img ngSrc="/assets/logo.png" width="200" height="100" priority />
-  ```
-
-### Accessibility
-
-- Always include `alt` attributes on `<img>` elements.
-- Use semantic HTML elements (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`).
-- Add `aria-label` to interactive elements that lack visible text.
-- Ensure form inputs have associated `<label>` elements.
-- Maintain adequate colour contrast ratios (WCAG AA: 4.5:1 for normal text).
-- Support keyboard navigation — all interactive elements must be reachable via Tab.
+- Maintain WCAG AA contrast (4.5:1 for normal text); `--dim` is for decorative/secondary text only.
+- Never remove focus indicators without providing a visible replacement (`:focus-visible`).
+- Hide decorative glyphs from screen readers with `aria-hidden="true"` in TSX rather than CSS `content`.

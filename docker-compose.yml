@@ -34,6 +34,9 @@ services:
   frontend:
     build:
       context: ./front-end
+      args:
+        # Baked into the JS bundle at build time; the browser calls the back-end directly.
+        VITE_API_URL: http://localhost:8080
     ports:
       - "4200:80"
     depends_on:

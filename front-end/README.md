@@ -1,27 +1,60 @@
-# FrontEnd
+# Front-End (React)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 11.0.7.
+React 19 + TypeScript single-page app for the tournament generator, built with
+[Vite+](https://viteplus.dev) (`vp`: Vite, Vitest, Oxlint and Oxfmt in one toolchain).
+Runtime dependencies: `react`, `react-dom` and `react-router`.
 
-## Development server
+> Migrated from Angular 21. See [`LEARNINGS.md`](./LEARNINGS.md) for the Angular → React
+> comparison and [`COMPONENT-TREE.md`](./COMPONENT-TREE.md) for the component and state diagram.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Requirements
 
-## Code scaffolding
+- Node 24+
+- Chromium for the browser tests (one time): `npx playwright install chromium`
+- The back-end on `http://localhost:8080` (dev server port 4200 is allowed by its CORS config)
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Scripts
 
-## Build
+| Command              | What it does                                               |
+| -------------------- | ---------------------------------------------------------- |
+| `npm run dev`        | Dev server with HMR on http://localhost:4200               |
+| `npm run build`      | Type-check (`tsc -b`) and build to `dist/`                 |
+| `npm run preview`    | Serve the production build locally                         |
+| `npm run check`      | Format check + lint + type-aware lint (Oxfmt + Oxlint)     |
+| `npm run fmt`        | Format all files                                           |
+| `npm test`           | Run all tests once (`unit` in Node, `browser` in Chromium) |
+| `npm run test:watch` | Tests in watch mode                                        |
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+## Configuration
 
-## Running unit tests
+The API base URL comes from `VITE_API_URL`:
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- `.env` (dev): `http://localhost:8080`
+- `.env.production` (build): placeholder production URL
+- Docker: build arg `VITE_API_URL` (default `http://localhost:8080`), which overrides `.env.production`
 
-## Running end-to-end tests
+## Project structure
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+```
+src/
+  api/          fetch wrapper (apiFetch) + one module per resource
+  auth/         token helpers + router auth middleware
+  components/   reusable UI (Header, Nav, MatchBox, Phase, Bracket, AsyncBoundary, …)
+  layouts/      HomeLayout (nav + header + <Outlet/>)
+  models/       TypeScript interfaces shared with the back-end
+  pages/        one folder per route (Login, Register, NewTournament, View, EditTournament)
+  router/       route config (createRoutes) + router instance
+  store/        TournamentsContext + TournamentsProvider (shared tournament list)
+```
 
-## Further help
+Tests live next to the code: `*.test.ts` runs in Node, `*.test.tsx` runs in a real browser
+(Vitest Browser Mode + Playwright).
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Docker
+
+`Dockerfile` builds the app with Node, then serves `dist/` with nginx (`nginx/default.conf`
+falls back to `index.html` for client-side routes). From the repository root:
+
+```sh
+docker compose up --build frontend
+```
