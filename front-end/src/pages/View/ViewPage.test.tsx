@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { createRoutesStub } from 'react-router';
-import { render } from 'vitest-browser-react';
 import type { Tournament } from '../../models/Tournament';
-import { TournamentsProvider } from '../../store/TournamentsProvider';
+import { tournamentKeys } from '../../query/tournamentQueries';
+import { createTestQueryClient, renderWithQuery } from '../../query/testUtils';
 import { ViewPage } from './ViewPage';
 
 const tournament = (id: number, playerOne: string): Tournament => ({
@@ -21,59 +20,71 @@ const tournament = (id: number, playerOne: string): Tournament => ({
           matchNumber: 1,
           playerOne,
           playerTwo: 'Bob',
-          resultOne: 2,
-          resultTwo: 1,
-          complete: true,
+          resultOne: null,
+          resultTwo: null,
+          complete: false,
         },
       ],
     },
   ],
 });
 
-// The REAL provider + a mocked fetch: tests the page and the store together.
-function renderView() {
-  const Stub = createRoutesStub([
-    {
-      path: '/home/view',
-      Component: () => (
-        <TournamentsProvider>
-          <ViewPage />
-        </TournamentsProvider>
-      ),
-    },
-    { path: '/home/new-tournament', Component: () => <p>new page</p> },
-    { path: '/home/editTournament/:id', Component: () => <p>edit page</p> },
-  ]);
-  return render(<Stub initialEntries={['/home/view']} />);
-}
+const routes = [
+  { path: '/home/view', Component: ViewPage },
+  { path: '/home/editTournament/:id', Component: () => <p>edit page</p> },
+];
 
-const respondWith = (data: unknown) =>
-  vi.spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(Response.json(data)));
+const respondWith = (list: Tournament[]) =>
+  vi.spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(Response.json(list)));
 
 describe('ViewPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the Suspense fallback, then the list', async () => {
+  it('shows the loading state, then the list', async () => {
     let resolve!: (r: Response) => void;
     vi.spyOn(window, 'fetch').mockReturnValue(new Promise((r) => (resolve = r)));
-    const screen = await renderView();
+    const screen = await renderWithQuery(routes, '/home/view');
 
-    await expect.element(screen.getByRole('status')).toHaveTextContent('$fetching records_');
+    await expect.element(screen.getByText('fetching records')).toBeVisible();
 
     resolve(Response.json([tournament(1, 'Ana'), tournament(2, 'Cid')]));
     await expect.element(screen.getByText('2 tournament(s) found')).toBeVisible();
-    await expect.element(screen.getByText('Ana vs Bob')).toBeVisible();
+  });
+
+  it('shows the error and recovers with RETRY', async () => {
+    const fetchSpy = vi
+      .spyOn(window, 'fetch')
+      .mockImplementation(() => Promise.resolve(new Response(null, { status: 500 })));
+    const screen = await renderWithQuery(routes, '/home/view');
+
+    await expect.element(screen.getByRole('alert')).toHaveTextContent('HTTP 500 [ RETRY ]');
+
+    fetchSpy.mockImplementation(() => Promise.resolve(Response.json([tournament(1, 'Ana')])));
+    await screen.getByRole('button', { name: '[ RETRY ]' }).click();
+
+    await expect.element(screen.getByText('1 tournament(s) found')).toBeVisible();
+  });
+
+  it('renders cached data without a request while it is fresh', async () => {
+    const fetchSpy = vi.spyOn(window, 'fetch');
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(tournamentKeys.list(), [tournament(1, 'Ana')]);
+
+    const screen = await renderWithQuery(routes, '/home/view', queryClient);
+
+    await expect.element(screen.getByText('1 tournament(s) found')).toBeVisible();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('expands one card at a time (accordion) and navigates with NEXT', async () => {
     respondWith([tournament(1, 'Ana'), tournament(2, 'Cid')]);
-    const screen = await renderView();
+    const screen = await renderWithQuery(routes, '/home/view');
     const first = screen.getByRole('button', { name: /tournament_1/ });
     const second = screen.getByRole('button', { name: /tournament_2/ });
 
     await first.click();
     await expect.element(first).toHaveAttribute('aria-expanded', 'true');
-    await expect.element(screen.getByLabelText('Ana score')).toBeDisabled(); // read-only bracket
+    await expect.element(screen.getByLabelText('Ana score')).toHaveAttribute('readonly');
 
     await screen.getByRole('button', { name: '[ NEXT ]' }).click();
     await expect.element(first).toHaveAttribute('aria-expanded', 'false');
@@ -85,7 +96,7 @@ describe('ViewPage', () => {
 
   it('links to the edit page', async () => {
     respondWith([tournament(5, 'Ana')]);
-    const screen = await renderView();
+    const screen = await renderWithQuery(routes, '/home/view');
     await screen.getByRole('button', { name: /tournament_1/ }).click();
 
     await screen.getByRole('link', { name: '[ EDIT ]' }).click();
@@ -95,24 +106,9 @@ describe('ViewPage', () => {
 
   it('shows the empty state', async () => {
     respondWith([]);
-    const screen = await renderView();
+    const screen = await renderWithQuery(routes, '/home/view');
 
     await expect.element(screen.getByText('// no tournaments found')).toBeVisible();
     await expect.element(screen.getByRole('link', { name: '[ CREATE_FIRST ]' })).toBeVisible();
-  });
-
-  it('shows the error from the ErrorBoundary and recovers with RETRY', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {}); // React logs caught errors
-    const fetchSpy = vi
-      .spyOn(window, 'fetch')
-      .mockImplementation(() => Promise.resolve(new Response(null, { status: 500 })));
-    const screen = await renderView();
-
-    await expect.element(screen.getByRole('alert')).toHaveTextContent('HTTP 500 [ RETRY ]');
-
-    fetchSpy.mockImplementation(() => Promise.resolve(Response.json([tournament(1, 'Ana')])));
-    await screen.getByRole('button', { name: '[ RETRY ]' }).click();
-
-    await expect.element(screen.getByText('1 tournament(s) found')).toBeVisible();
   });
 });

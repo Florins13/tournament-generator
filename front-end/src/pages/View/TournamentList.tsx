@@ -4,7 +4,6 @@ import { Bracket } from '../../components/Bracket/Bracket';
 import type { Tournament } from '../../models/Tournament';
 import styles from './ViewPage.module.css';
 
-/** First 3 matches of the first phase: "ana vs bob · cid vs dan · …" */
 function preview(tournament: Tournament): string {
   return (tournament.phases[0]?.matches ?? [])
     .slice(0, 3)
@@ -14,20 +13,16 @@ function preview(tournament: Tournament): string {
 
 interface TournamentListProps {
   tournaments: Tournament[];
-  /** Where the links point: `/home` (Context version) or `/home/query` (TanStack version). */
-  basePath: string;
 }
 
-/** Pure UI: it doesn't know (or care) whether the data came from Context or TanStack Query. */
-export function TournamentList({ tournaments, basePath }: TournamentListProps) {
-  // Was `step = signal(-1)`: which card is expanded (-1 = none).
+export function TournamentList({ tournaments }: TournamentListProps) {
   const [openIndex, setOpenIndex] = useState(-1);
 
   if (tournaments.length === 0) {
     return (
       <div className={styles.empty}>
         <span>// no tournaments found</span>
-        <Link className={styles.actionButton} to={`${basePath}/new-tournament`}>
+        <Link className={styles.actionButton} to="/home/new-tournament">
           [ CREATE_FIRST ]
         </Link>
       </div>
@@ -68,7 +63,7 @@ export function TournamentList({ tournaments, basePath }: TournamentListProps) {
                 <div className={styles.actions}>
                   <Link
                     className={styles.actionButton}
-                    to={`${basePath}/editTournament/${tournament.id}`}
+                    to={`/home/editTournament/${tournament.id}`}
                   >
                     [ EDIT ]
                   </Link>

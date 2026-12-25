@@ -1,7 +1,4 @@
-/* ─── RETRO TERMINAL THEME ───────────────────────────────── */
-
 :root {
-  /* Color palette */
   --bg: #0a0e17;
   --bg-panel: #0d1521;
   --bg-surface: #111827;
@@ -16,17 +13,14 @@
 
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Tells the browser the page is dark, so native UI (autofill, scrollbars, spinners) uses dark defaults. */
   color-scheme: dark;
 
-  /* Replaces Sass mixin `+glow($green)` / `+glow($cyan)`; use as `text-shadow: var(--glow-green)` */
   --glow-green:
     0 0 6px rgb(from var(--green) r g b / 0.9), 0 0 20px rgb(from var(--green) r g b / 0.4);
   --glow-cyan:
     0 0 6px rgb(from var(--cyan) r g b / 0.9), 0 0 20px rgb(from var(--cyan) r g b / 0.4);
 }
 
-/* Global reset */
 * {
   box-sizing: border-box;
 }
@@ -50,7 +44,6 @@ input:is(:-webkit-autofill, :autofill) {
   transition: background-color 600000s 0s;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
 }
@@ -67,8 +60,6 @@ input:is(:-webkit-autofill, :autofill) {
     background: rgb(from var(--cyan) r g b / 0.4);
   }
 }
-
-/* ─── GLOBAL UTILITIES (shared by several components) ────── */
 
 .blink {
   animation: blink 1s step-end infinite;

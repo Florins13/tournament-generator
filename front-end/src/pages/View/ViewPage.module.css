@@ -22,8 +22,6 @@
   color: var(--dim);
 }
 
-/* ─── Tournament card ─── */
-
 .card {
   border: 1px solid var(--border);
   box-shadow:
@@ -41,7 +39,6 @@
   box-shadow: 0 0 18px rgb(from var(--cyan) r g b / 0.08);
 }
 
-/* A real <button> (keyboard + screen reader friendly) styled like the old clickable div */
 .cardHeader {
   display: flex;
   align-items: center;

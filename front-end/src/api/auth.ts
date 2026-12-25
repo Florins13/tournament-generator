@@ -9,7 +9,6 @@ export interface LoginResponse {
   token: string;
 }
 
-/** Was `LoginService.getUserFromLogin`. */
 export function login(credentials: Credentials): Promise<LoginResponse> {
   return apiFetch<LoginResponse>('/login', {
     method: 'POST',
@@ -20,7 +19,6 @@ export function login(credentials: Credentials): Promise<LoginResponse> {
   });
 }
 
-/** Was `RegisterService.registerUser`. */
 export function register(user: Credentials & { email: string }): Promise<unknown> {
   return apiFetch('/registration', { method: 'POST', body: user });
 }

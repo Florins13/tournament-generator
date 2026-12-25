@@ -6,7 +6,7 @@ applyTo: "front-end/**/*.{ts,tsx}"
 
 ## Stack & Constraints
 
-- **React 19** with function components and hooks only (no class components, except `ErrorBoundary`).
+- **React 19** with function components and hooks only (no class components).
 - **Runtime dependencies are limited** to `react`, `react-dom`, `react-router` and `@tanstack/react-query` (+ its devtools). Do not add other state, form, data-fetching or UI libraries (no Redux, axios, Formik, MUI…).
 - Toolchain is **Vite+** (`vp`): `vp dev`, `vp check` (Oxfmt + Oxlint + type-check), `vp test` (Vitest), `npm run build`.
 - Import test APIs from `vite-plus/test`, not from `vitest`.
@@ -21,10 +21,9 @@ src/
   config/       # env access (import.meta.env.VITE_*)
   layouts/      # route layouts that render <Outlet />
   models/       # TypeScript interfaces mirroring backend DTOs
-  pages/        # route-level components (`XPage` = Context version, `XPageQuery` = TanStack Query version)
+  pages/        # route-level components (`XPage`) + their page-specific children
   query/        # TanStack Query: createQueryClient, query keys/options, mutation hooks, test utils
   router/       # route config (createRoutes) + router instance
-  store/        # Context + Provider + custom hook for shared state
 ```
 
 - Component files and folders are **PascalCase** (`MatchBox/MatchBox.tsx`); other modules are camelCase (`tournaments.ts`).
@@ -57,18 +56,11 @@ src/
 - Custom hooks start with `use` and live next to the feature that owns them.
 - Follow the Rules of Hooks: only call hooks at the top level of components or custom hooks.
 
-## Shared State (Context)
-
-- Shared state = `createContext` + a `<XProvider>` component + a `useX()` hook that throws outside the provider.
-- Keep the context/hook (`tournamentsContext.ts`) and the provider component (`TournamentsProvider.tsx`) in **separate files** so Fast Refresh works (`react/only-export-components`).
-- Memoise the provided value with `useMemo` so consumers do not re-render needlessly.
-
 ## Data Fetching
 
 - All HTTP goes through `apiFetch<T>()` in `src/api/http.ts` (base URL, JSON, Bearer token, throws on non-2xx).
 - API modules export plain async functions that accept an optional `AbortSignal`.
-- Read promises with `use(promise)` inside `<Suspense>` + `<ErrorBoundary>` (see `AsyncBoundary`). Create the promise outside render (in state/context), never inline in render.
-- After a mutation, invalidate shared data explicitly (e.g. call `refresh()` from the store).
+- Components never call `apiFetch` directly: server data is read and written through TanStack Query (below).
 
 ## Server State (TanStack Query)
 
@@ -76,7 +68,7 @@ src/
 - Forward TanStack's `signal` to the API function: `queryFn: ({ signal }) => getTournaments(signal)`.
 - Wrap API functions in arrows for `mutationFn` (TanStack passes `(variables, context)`).
 - Put cache side effects (`invalidateQueries`, `setQueryData`) in the mutation hook's `onSuccess`, not in components.
-- `useQuery` + `isPending` / `isError` for inline states; `useSuspenseQuery` inside `<AsyncBoundary>` with `onRetry` = `useQueryErrorResetBoundary().reset`.
+- Read with `useQuery` and render `isPending` → `<Loading>`, `isError` → `<ErrorWithRetry onRetry={refetch}>`. Use `select` to derive a slice (e.g. one tournament from the cached list).
 - Server data stays in the cache; copy it into `useState` only for local edits (drafts).
 - Tests: render with `renderWithQuery` (fresh client, `retry: false`); seed the cache with `setQueryData` instead of mocking a GET when the test is about something else.
 
@@ -96,7 +88,6 @@ src/
 
 - Tests live next to the code: `Name.test.tsx`. They run in a real Chromium via Playwright.
 - Render with `render` from `vitest-browser-react`; query by role/label/text (`getByRole`, `getByLabelText`), not by CSS class.
-- Use `expect.element(locator)` assertions (they retry). Interact with `userEvent` from `vite-plus/test/browser/context`.
+- Use `expect.element(locator)` assertions (they retry). Interact with `userEvent` from `vite-plus/test/browser`.
 - Mock HTTP with `vi.spyOn(window, 'fetch')`, returning a **new** `Response` per call; restore mocks in `afterEach`.
-- Provide fake context values by wrapping in `<XContext value={fake}>` instead of rendering the real provider.
 - Test behaviour visible to the user, not implementation details (state variables, hook calls).

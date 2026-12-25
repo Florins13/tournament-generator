@@ -51,7 +51,6 @@
   padding: 2px 0;
   outline: none;
   text-shadow: var(--glow-green);
-  /* Hides the spinner arrows (Firefox); the ::-webkit rules below do it for Chromium/Safari */
   appearance: textfield;
 
   &:focus {

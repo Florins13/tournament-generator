@@ -4,10 +4,6 @@ import { parseScore, withCompletion, withScore, type ScoreField } from './matchS
 
 interface MatchBoxProps {
   match: GenericMatch;
-  /**
-   * Called with a NEW match object whenever a score changes (Angular mutated `game()` via ngModel).
-   * Omit it to render a read-only box.
-   */
   onChange?: (match: GenericMatch) => void;
 }
 
@@ -23,7 +19,6 @@ export function MatchBox({ match, onChange }: MatchBoxProps) {
           className={styles.score}
           type="number"
           aria-label={`${name} score`}
-          // Controlled: the value always comes from props, so the parent's state is the truth.
           value={match[field] ?? ''}
           readOnly={readOnly}
           disabled={match.complete}

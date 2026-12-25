@@ -7,13 +7,8 @@ export interface RegisterValues {
 
 export type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
 
-// Close to Angular's `Validators.email`: something@something.something
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * All validators of the Angular `FormGroup` (+ the cross-field `confirmedValidator`) as ONE
- * pure function: values in, error messages out. No framework, so it's tested in plain Node.
- */
 export function validateRegister(values: RegisterValues): RegisterErrors {
   const errors: RegisterErrors = {};
 

@@ -1,20 +1,24 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { render } from 'vitest-browser-react';
 import { TOKEN_STORAGE_KEY } from '../auth/token';
+import { createTestQueryClient } from '../query/testUtils';
 import { createRoutes } from './routes';
 
-// Uses the REAL route config, but with in-memory history instead of the browser URL bar.
 function renderAt(url: string) {
   const router = createMemoryRouter(createRoutes(), { initialEntries: [url] });
-  return render(<RouterProvider router={router} />);
+  return render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
 }
 
 const validToken = `h.${btoa(JSON.stringify({ exp: Date.now() / 1000 + 3600 }))}.s`;
 
 describe('routes', () => {
-  // /home/* pages now fetch the tournament list through the store.
   beforeEach(() => {
     vi.spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(Response.json([])));
   });

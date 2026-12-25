@@ -8,21 +8,14 @@ import { AuthPanel } from '../../components/AuthForm/AuthPanel';
 import { TextField } from '../../components/AuthForm/TextField';
 
 interface LoginState {
-  /** Sent back so the field can be refilled: React resets uncontrolled forms after an action. */
   username: string;
   errors: { username?: string; password?: string; form?: string };
 }
 
 const initialState: LoginState = { username: '', errors: {} };
 
-/** `FormData.get` returns `string | File | null`: narrow it to a string. */
 const textValue = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value : '');
 
-/*
- * React 19 "Actions" style: inputs are UNCONTROLLED (no state per keystroke).
- * On submit, React calls the action with the form's `FormData`, and whatever the action
- * returns becomes the new `state`. `isPending` is true while the async action runs.
- */
 export function LoginPage() {
   const navigate = useNavigate();
 
@@ -54,7 +47,6 @@ export function LoginPage() {
 
   return (
     <AuthPanel title="TOURNAMENT.GEN" subtitle="// authenticate to continue">
-      {/* noValidate: we show our own messages instead of the browser's bubbles */}
       <form action={formAction} noValidate>
         <TextField
           label="USERNAME"

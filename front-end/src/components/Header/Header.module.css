@@ -54,7 +54,6 @@
   color: var(--border);
 }
 
-/* Keyframe names are also scoped (hashed) by CSS Modules */
 @keyframes pulse {
   0%,
   100% {

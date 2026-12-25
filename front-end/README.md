@@ -5,8 +5,8 @@ React 19 + TypeScript single-page app for the tournament generator, built with
 Runtime dependencies: `react`, `react-dom`, `react-router` and `@tanstack/react-query`
 (+ `@tanstack/react-query-devtools`, which is dropped from production builds).
 
-> Migrated from Angular 21. See [`LEARNINGS.md`](./LEARNINGS.md) for the Angular → React
-> comparison and [`COMPONENT-TREE.md`](./COMPONENT-TREE.md) for the component and state diagram.
+Server state (fetching, caching, invalidation after mutations) is handled by TanStack Query;
+everything else is plain React state.
 
 ## Requirements
 
@@ -40,14 +40,13 @@ The API base URL comes from `VITE_API_URL`:
 src/
   api/          fetch wrapper (apiFetch) + one module per resource
   auth/         token helpers + router auth middleware
-  components/   reusable UI (Header, Nav, MatchBox, Phase, Bracket, AsyncBoundary, …)
+  components/   reusable UI (Header, Nav, MatchBox, Phase, Bracket, ErrorWithRetry, …)
+  config/       environment access (import.meta.env.VITE_API_URL)
   layouts/      HomeLayout (nav + header + <Outlet/>)
   models/       TypeScript interfaces shared with the back-end
-  pages/        one folder per route (Login, Register, NewTournament, View, EditTournament);
-                `*PageQuery.tsx` = the TanStack Query version, served under /home/query/*
+  pages/        one folder per route (Login, Register, NewTournament, View, EditTournament)
   query/        TanStack Query: client factory, query keys/options, mutation hooks, test utils
   router/       route config (createRoutes) + router instance
-  store/        TournamentsContext + TournamentsProvider (hand-made shared tournament list)
 ```
 
 Tests live next to the code: `*.test.ts` runs in Node, `*.test.tsx` runs in a real browser

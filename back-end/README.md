@@ -1,6 +1,7 @@
-# Tournament Generator
+# Tournament Generator — Back-End
 
-A full-stack web application for creating and managing tournaments between players. Built with Spring Boot and Angular.
+Spring Boot REST API for creating and managing tournaments between players. The React front-end
+lives in [`../front-end`](../front-end); see the [root README](../README.md) for the full picture.
 
 ---
 
@@ -22,7 +23,7 @@ A full-stack web application for creating and managing tournaments between playe
 | Database   | MySQL, H2 (development/testing)                          |
 | Auth       | JWT (jjwt 0.13)                                          |
 | Build      | Maven                                                    |
-| Front end  | Angular                                                  |
+| Front end  | React 19 + TanStack Query (see `../front-end`)           |
 
 ---
 
@@ -34,18 +35,19 @@ A full-stack web application for creating and managing tournaments between playe
 - Maven 3.8+
 - MySQL (for production profile)
 
-### Run in development mode (H2 in-memory database)
+### Run in development mode (H2 file database)
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-The API will be available at `http://localhost:8200`.  
-H2 console at `http://localhost:8200/h2-console`.
+The API will be available at `http://localhost:8080`.  
+Data is stored in `./data/devdb` (git-ignored); H2 console at `http://localhost:8080/h2-console`.
 
 ### Run against MySQL
 
-Update `Back-End/src/main/resources/application.properties` with your MySQL credentials, then:
+Start MySQL (e.g. `docker compose up db` from the repository root), check the credentials in
+`src/main/resources/application.properties`, then:
 
 ```bash
 ./mvnw spring-boot:run
@@ -63,7 +65,7 @@ Update `Back-End/src/main/resources/application.properties` with your MySQL cred
 
 ```
 tournament-generator/
-├── Back-End/        # Spring Boot REST API
+├── back-end/        # Spring Boot REST API
 │   └── src/main/java/com/tournament/
 │       ├── user/               # User management
 │       ├── tournament/         # Basic tournament logic
@@ -75,8 +77,9 @@ tournament-generator/
 │       ├── login/              # Authentication
 │       ├── game/               # Game types (PingPong, Pool)
 │       ├── base/               # Shared base classes
+│       ├── utils/              # Helpers
 │       └── exceptions/         # Global error handling
-└── Front-End/       # JavaScript front end
+└── front-end/       # React single-page app
 ```
 
 ---
@@ -89,7 +92,7 @@ All endpoints except `/registration` and `/login` require a valid JWT token in t
 
 | Method | Path            | Body                                          | Description                          |
 |--------|-----------------|-----------------------------------------------|--------------------------------------|
-| POST   | `/registration` | `{ userName, password, email }`               | Register a new user account          |
+| POST   | `/registration` | `{ username, password, email }`               | Register a new user account (201)    |
 | POST   | `/login`        | `{ username, password }`                      | Authenticate and receive a JWT token |
 
 ---

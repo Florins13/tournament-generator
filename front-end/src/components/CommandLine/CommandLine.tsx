@@ -5,7 +5,6 @@ interface CommandLineProps {
   args: string;
 }
 
-/** The `$ cmd args` page header repeated in New, View and Edit (one component instead of 3 copies). */
 export function CommandLine({ cmd, args }: CommandLineProps) {
   return (
     <h2 className={styles.commandLine}>

@@ -35,3 +35,6 @@ build/
 
 ### H2 dev database ###
 Back-End/data/
+
+### H2 dev database ###
+data/

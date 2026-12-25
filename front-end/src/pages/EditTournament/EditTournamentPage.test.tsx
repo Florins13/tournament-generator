@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { createRoutesStub } from 'react-router';
-import { render } from 'vitest-browser-react';
 import type { Tournament } from '../../models/Tournament';
-import { TournamentsProvider } from '../../store/TournamentsProvider';
+import { tournamentKeys } from '../../query/tournamentQueries';
+import { createTestQueryClient, renderWithQuery } from '../../query/testUtils';
 import { EditTournamentPage } from './EditTournamentPage';
 
 const tournament: Tournament = {
@@ -30,66 +29,68 @@ const tournament: Tournament = {
   ],
 };
 
-function renderEdit(id: number) {
-  const Stub = createRoutesStub([
-    {
-      path: '/home/editTournament/:id',
-      Component: () => (
-        <TournamentsProvider>
-          <EditTournamentPage />
-        </TournamentsProvider>
-      ),
-    },
-  ]);
-  return render(<Stub initialEntries={[`/home/editTournament/${id}`]} />);
-}
+const routes = [{ path: '/home/editTournament/:id', Component: EditTournamentPage }];
 
-/** GET returns the list; POST echoes the body back (like the backend's update endpoint). */
-function mockApi(postStatus = 200) {
-  return vi.spyOn(window, 'fetch').mockImplementation((_url, init) => {
-    if (init?.method === 'POST') {
-      return Promise.resolve(
-        postStatus === 200
-          ? new Response(init.body as string, { headers: { 'content-type': 'application/json' } })
-          : new Response(null, { status: postStatus }),
-      );
-    }
-    return Promise.resolve(Response.json([tournament]));
-  });
-}
+const echoPost = () =>
+  vi
+    .spyOn(window, 'fetch')
+    .mockImplementation((_url, init) =>
+      Promise.resolve(
+        new Response(init?.body as string, { headers: { 'content-type': 'application/json' } }),
+      ),
+    );
 
 describe('EditTournamentPage', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('edits a local copy and POSTs it on save', async () => {
-    const fetchSpy = mockApi();
-    const screen = await renderEdit(42);
+  it('reads the tournament from the cache and saves the edited copy', async () => {
+    const fetchSpy = echoPost();
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(tournamentKeys.list(), [tournament]);
+    const screen = await renderWithQuery(routes, '/home/editTournament/42', queryClient);
 
     await screen.getByLabelText('Ana score').fill('3');
     await screen.getByRole('button', { name: '[ SAVE_CHANGES ]' }).click();
 
     await expect.element(screen.getByRole('status')).toHaveTextContent('SAVED');
-    const [url, init] = fetchSpy.mock.calls.find(([, i]) => i?.method === 'POST') ?? [];
-    expect(url).toMatch(/\/genericTournament\/update$/);
-    const body = JSON.parse(init?.body as string) as Tournament;
-    expect(body.phases[0].matches[0].resultOne).toBe(3);
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    expect(fetchSpy.mock.calls[0][1]?.method).toBe('POST');
+    const cached = queryClient.getQueryData<Tournament[]>(tournamentKeys.list());
+    expect(cached?.[0].phases[0].matches[0].resultOne).toBe(3);
+  });
+
+  it('shows the load error and RETRY fetches again', async () => {
+    const fetchSpy = vi
+      .spyOn(window, 'fetch')
+      .mockImplementation(() => Promise.resolve(new Response(null, { status: 500 })));
+    const screen = await renderWithQuery(routes, '/home/editTournament/42');
+
+    await expect.element(screen.getByRole('alert')).toHaveTextContent('HTTP 500 [ RETRY ]');
+
+    fetchSpy.mockImplementation(() => Promise.resolve(Response.json([tournament])));
+    await screen.getByRole('button', { name: '[ RETRY ]' }).click();
+
+    await expect.element(screen.getByLabelText('Ana score')).toBeVisible();
+  });
+
+  it('shows TOURNAMENT_NOT_FOUND for an unknown id', async () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(tournamentKeys.list(), [tournament]);
+    const screen = await renderWithQuery(routes, '/home/editTournament/999', queryClient);
+
+    await expect.element(screen.getByRole('alert')).toHaveTextContent('TOURNAMENT_NOT_FOUND');
   });
 
   it('shows SAVE_FAILED when the POST fails, and clears it on the next edit', async () => {
-    mockApi(500);
-    const screen = await renderEdit(42);
+    vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 500 }));
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(tournamentKeys.list(), [tournament]);
+    const screen = await renderWithQuery(routes, '/home/editTournament/42', queryClient);
 
     await screen.getByRole('button', { name: '[ SAVE_CHANGES ]' }).click();
     await expect.element(screen.getByRole('alert')).toHaveTextContent('SAVE_FAILED');
 
     await screen.getByLabelText('Ana score').fill('1');
     await expect.element(screen.getByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('shows TOURNAMENT_NOT_FOUND for an unknown id', async () => {
-    mockApi();
-    const screen = await renderEdit(999);
-
-    await expect.element(screen.getByRole('alert')).toHaveTextContent('TOURNAMENT_NOT_FOUND');
   });
 });

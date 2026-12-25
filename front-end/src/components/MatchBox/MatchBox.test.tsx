@@ -14,7 +14,6 @@ const match: GenericMatch = {
   complete: false,
 };
 
-/** A parent that OWNS the state, the way the real pages will ("lifting state up"). */
 function Harness({ onChange }: { onChange: (m: GenericMatch) => void }) {
   const [current, setCurrent] = useState(match);
   return (
@@ -48,7 +47,7 @@ describe('MatchBox', () => {
     await screen.getByLabelText('ana score').fill('3');
 
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ resultOne: 3 }));
-    expect(match.resultOne).toBeNull(); // the original object is untouched
+    expect(match.resultOne).toBeNull();
     await expect.element(screen.getByLabelText('ana score')).toHaveValue(3);
   });
 
@@ -57,7 +56,7 @@ describe('MatchBox', () => {
 
     await screen.getByLabelText('ana score').fill('3');
     await screen.getByLabelText('TBD score').fill('1');
-    await screen.getByLabelText('ana score').click(); // blur the second input
+    await screen.getByLabelText('ana score').click();
 
     await expect.element(screen.getByLabelText('ana score')).toBeDisabled();
     await expect.element(screen.getByLabelText('TBD score')).toBeDisabled();

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { isTokenValid } from './token';
 
-// Builds a fake JWT: header.payload.signature (only the payload matters here)
 function fakeJwt(payload: object): string {
   return `header.${btoa(JSON.stringify(payload))}.signature`;
 }

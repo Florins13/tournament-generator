@@ -5,11 +5,9 @@ import styles from './Bracket.module.css';
 
 interface BracketProps {
   phases: PhaseModel[];
-  /** Omit for a read-only bracket (View). */
   onMatchChange?: (match: GenericMatch) => void;
 }
 
-/** All phases side by side: the markup View and Edit both repeated in Angular. */
 export function Bracket({ phases, onMatchChange }: BracketProps) {
   return (
     <div className={styles.phasesRow}>

@@ -4,7 +4,6 @@ interface LoadingProps {
   label?: string;
 }
 
-/** `$ <label> _`. Shown while lazy route chunks or Suspense data are loading. */
 export function Loading({ label = 'loading' }: LoadingProps) {
   return (
     <p className={styles.loading} role="status">

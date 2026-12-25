@@ -16,7 +16,7 @@ describe('RegisterPage', () => {
     await expect.element(screen.getByText('USERNAME_REQUIRED')).not.toBeInTheDocument();
 
     await username.click();
-    await screen.getByLabelText('EMAIL').click(); // moving focus away = blur
+    await screen.getByLabelText('EMAIL').click();
 
     await expect.element(screen.getByText('USERNAME_REQUIRED')).toBeVisible();
   });

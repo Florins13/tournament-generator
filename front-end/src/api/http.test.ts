@@ -3,7 +3,6 @@ import { TOKEN_STORAGE_KEY } from '../auth/token';
 import { environment } from '../config/environment';
 import { ApiError, apiFetch } from './http';
 
-// Like Angular's `HttpTestingController`, but we simply replace the global `fetch`.
 function mockFetch(response: Response) {
   return vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
 }
@@ -14,13 +13,11 @@ const json = (data: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json' },
   });
 
-/** The headers `apiFetch` sent on the first call. */
 const sentHeaders = (spy: ReturnType<typeof mockFetch>) =>
   spy.mock.calls[0][1]?.headers as Record<string, string>;
 
 describe('apiFetch', () => {
   beforeEach(() => {
-    // Node has no localStorage: provide a tiny in-memory one.
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,

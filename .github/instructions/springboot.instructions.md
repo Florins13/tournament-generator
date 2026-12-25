@@ -1,5 +1,5 @@
 ---
-applyTo: "Back-End/**/*.java"
+applyTo: "back-end/**/*.java"
 ---
 
 # Spring Boot Best Practices

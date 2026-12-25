@@ -9,7 +9,7 @@ applyTo: "front-end/**/*.css"
 - **Plain CSS** only — no Sass, Tailwind or CSS-in-JS libraries.
 - Global styles live in `src/index.css`: theme custom properties (`:root`), reset, scrollbar, utility classes.
 - Component styles live in a **CSS Module** next to the component: `MatchBox/MatchBox.module.css`, imported as `import styles from './MatchBox.module.css'` and used as `className={styles.box}`.
-- CSS Modules scope class names per file (the equivalent of Angular `ViewEncapsulation`), so short class names are fine.
+- CSS Modules scope class names per file, so short class names are fine.
 
 ## Theme & Variables
 

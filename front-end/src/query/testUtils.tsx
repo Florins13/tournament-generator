@@ -3,7 +3,6 @@ import { createRoutesStub } from 'react-router';
 import { render } from 'vitest-browser-react';
 import { createQueryClient } from './queryClient';
 
-/** A fresh cache per test, without automatic retries (failures show up immediately). */
 export const createTestQueryClient = (): QueryClient =>
   createQueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -11,7 +10,6 @@ export const createTestQueryClient = (): QueryClient =>
 
 type StubRoutes = Parameters<typeof createRoutesStub>[0];
 
-/** `provideRouter` + `provideHttpClient` for TestBed, TanStack edition. */
 export function renderWithQuery(
   routes: StubRoutes,
   initialEntry: string,

@@ -4,11 +4,9 @@ import styles from './AuthForm.module.css';
 interface AuthPanelProps {
   title: string;
   subtitle: string;
-  /** The form itself. Like Angular content projection (`<ng-content>`). */
   children: ReactNode;
 }
 
-/** Centered terminal-style panel shared by Login and Register. */
 export function AuthPanel({ title, subtitle, children }: AuthPanelProps) {
   return (
     <main className={styles.page}>

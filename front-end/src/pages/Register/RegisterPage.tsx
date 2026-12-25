@@ -16,27 +16,20 @@ const ALL_TOUCHED: Record<Field, boolean> = {
   confirmPassword: true,
 };
 
-/*
- * "Classic" React style: CONTROLLED inputs. React state is the single source of truth
- * (like a FormGroup's value), and every keystroke updates it via `onChange`.
- */
 export function RegisterPage() {
   const [values, setValues] = useState<RegisterValues>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [result, setResult] = useState<'idle' | 'success' | 'error'>('idle');
   const [isPending, startTransition] = useTransition();
 
-  // Derived on every render (like a `computed`): no need to store errors in state.
   const errors = validateRegister(values);
   const isValid = Object.keys(errors).length === 0;
 
-  // The `formControlName` equivalent: wires one field to state + touched tracking.
   function bind(name: Field) {
     return {
       name,
       value: values[name],
       onChange: (event: ChangeEvent<HTMLInputElement>) =>
-        // Immutable update: a NEW object, never `values[name] = ...`
         setValues((previous) => ({ ...previous, [name]: event.target.value })),
       onBlur: () => setTouched((previous) => ({ ...previous, [name]: true })),
       error: touched[name] ? errors[name] : undefined,
@@ -44,8 +37,8 @@ export function RegisterPage() {
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault(); // Angular's (ngSubmit) does this for you
-    setTouched(ALL_TOUCHED); // reveal every error, like markAllAsTouched()
+    event.preventDefault();
+    setTouched(ALL_TOUCHED);
     if (!isValid) return;
 
     const { username, email, password } = values;

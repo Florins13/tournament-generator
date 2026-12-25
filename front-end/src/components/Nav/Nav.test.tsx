@@ -4,7 +4,6 @@ import { render } from 'vitest-browser-react';
 import { Nav } from './Nav';
 
 test('links are relative to /home and highlight the active route', async () => {
-  // NavLink needs a router around it, so createRoutesStub gives it a minimal one
   const Stub = createRoutesStub([
     {
       path: '/home',

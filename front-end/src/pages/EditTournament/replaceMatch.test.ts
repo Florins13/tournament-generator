@@ -32,7 +32,7 @@ describe('replaceMatch', () => {
     const result = replaceMatch(tournament, updated);
 
     expect(result.phases[0].matches[1]).toBe(updated);
-    expect(tournament.phases[0].matches[1].resultOne).toBeNull(); // immutable
+    expect(tournament.phases[0].matches[1].resultOne).toBeNull();
   });
 
   it('keeps unchanged phases and matches by reference', () => {

@@ -6,15 +6,10 @@ interface PlayersEditorProps {
   onPlayersChange: (players: string[]) => void;
 }
 
-/**
- * The "add players" form, shared by the Context and the TanStack Query versions of the page.
- * The page owns `players`; this component owns only the text box and its error.
- */
 export function PlayersEditor({ players, onPlayersChange }: PlayersEditorProps) {
   const [playerName, setPlayerName] = useState('');
   const [playerError, setPlayerError] = useState<string | null>(null);
 
-  // A <form> gives "Enter adds a player" for free: no `(keyup.enter)` needed.
   function handleAddPlayer(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = playerName.trim();
@@ -23,7 +18,7 @@ export function PlayersEditor({ players, onPlayersChange }: PlayersEditorProps) 
       setPlayerError('PLAYER_ALREADY_ADDED');
       return;
     }
-    onPlayersChange([...players, name]); // new array, never `players.push(name)`
+    onPlayersChange([...players, name]);
     setPlayerName('');
     setPlayerError(null);
   }
@@ -56,7 +51,6 @@ export function PlayersEditor({ players, onPlayersChange }: PlayersEditorProps) 
       {players.length > 0 && (
         <ul className={styles.playerList} aria-label="players">
           {players.map((player, index) => (
-            // Names are unique (enforced above), so they make a stable key.
             <li key={player} className={styles.playerTag}>
               <span className={styles.playerIndex}>{String(index + 1).padStart(2, '0')}</span>
               <span>{player}</span>
