@@ -2,7 +2,9 @@
 
 A full-stack web app to generate and run knockout tournaments (pool, ping pong…) between friends
 or colleagues. Add the players, generate a random bracket, then fill in the scores as the games
-are played. The API sits behind JWT authentication, and the UI has a retro terminal look.
+are played. 
+
+The API sits behind JWT authentication with an UI that has a retro terminal look.
 
 ![Tournament list with an expanded bracket](docs/screenshots/view.png)
 
