@@ -14,8 +14,8 @@ test('links are relative to /home and highlight the active route', async () => {
   ]);
   const screen = await render(<Stub initialEntries={['/home/view']} />);
 
-  const newTournament = screen.getByRole('link', { name: 'NEW_TOURNAMENT' });
-  const viewAll = screen.getByRole('link', { name: 'VIEW_ALL' });
+  const newTournament = screen.getByRole('link', { name: 'NEW_TOURNAMENT', exact: true });
+  const viewAll = screen.getByRole('link', { name: 'VIEW_ALL', exact: true });
 
   await expect.element(newTournament).toHaveAttribute('href', '/home/new-tournament');
   await expect.element(viewAll).toHaveAttribute('href', '/home/view');

@@ -53,6 +53,31 @@ export const createRoutes = (): RouteObject[] => [
                 ),
             },
           },
+          // Same pages, TanStack Query edition: compare them side by side with the Context ones.
+          {
+            path: 'query/view',
+            lazy: {
+              Component: () => import('../pages/View/ViewPageQuery').then((m) => m.ViewPageQuery),
+            },
+          },
+          {
+            path: 'query/new-tournament',
+            lazy: {
+              Component: () =>
+                import('../pages/NewTournament/NewTournamentPageQuery').then(
+                  (m) => m.NewTournamentPageQuery,
+                ),
+            },
+          },
+          {
+            path: 'query/editTournament/:id',
+            lazy: {
+              Component: () =>
+                import('../pages/EditTournament/EditTournamentPageQuery').then(
+                  (m) => m.EditTournamentPageQuery,
+                ),
+            },
+          },
         ],
       },
       // { path: '**', redirectTo: 'login' }

@@ -37,7 +37,7 @@ describe('routes', () => {
       .element(screen.getByRole('heading', { name: /ls.*\.\/tournaments/ }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole('link', { name: 'VIEW_ALL' }))
+      .element(screen.getByRole('link', { name: 'VIEW_ALL', exact: true }))
       .toHaveAttribute('aria-current', 'page');
   });
 

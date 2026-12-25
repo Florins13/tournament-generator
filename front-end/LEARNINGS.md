@@ -3,6 +3,14 @@
 A running log written while migrating this app from Angular 21 to React 19.
 Each step adds a comparison table plus a few takeaway sentences.
 
+- **Short on time?** Jump to [The big picture](#the-big-picture): one master table and the
+  mental-model differences that matter most.
+- **Visual map of the app:** [`COMPONENT-TREE.md`](./COMPONENT-TREE.md) shows the component tree,
+  who owns which state, and the SAVE sequence.
+- **Step 11 (Legumes: signals ↔ hooks deep dive)** lives on the `legumes-practice` branch only.
+  It covers `computed` → derived values / `useMemo`, `effect` → `useEffect`, `linkedSignal` →
+  "adjust state during render", and `httpResource` → a custom `useResource()` hook.
+
 ---
 
 ## Step 0–1: Tooling and project scaffold
@@ -78,7 +86,7 @@ Each step adds a comparison table plus a few takeaway sentences.
 - **TypeScript is stricter in the Vite template:** `verbatimModuleSyntax` forces `import type`
   for type-only imports, so the bundler can drop them without analysis. `erasableSyntaxOnly`
   forbids TS features that emit runtime code (`enum`, `namespace`, constructor parameter
-  properties). This matters later for `LegumesType` (enum → `as const` object).
+  properties). An `enum` becomes an `as const` object + union type (see Step 6).
 - **Modern CSS removed the need for Sass here.** Custom properties, native nesting, and relative
   color syntax cover variables, nesting and `rgba($var, α)`. Mixins with parameters are the only
   thing without a 1:1 replacement, so I store the computed value in a custom property instead.
@@ -255,19 +263,19 @@ same locator style, but a real DOM instead of a simulated one.
 
 ### Angular → React mapping
 
-| Angular                                                     | React (plain TypeScript)                                                |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `HttpClient` (`provideHttpClient()`)                        | Browser `fetch`, wrapped once in `api/http.ts` → `apiFetch<T>()`        |
-| `HttpInterceptorFn` (`withInterceptors([authInterceptor])`) | Inside `apiFetch`: reads the token and adds `Authorization: Bearer …`   |
-| `http.get<T>(url)`                                          | `apiFetch<T>(path)`                                                     |
-| `http.post<T>(url, body, { headers })`                      | `apiFetch<T>(path, { method: 'POST', body, headers })`                  |
-| `HttpErrorResponse` on 4xx/5xx                              | `ApiError` (`status`, `body`), which we throw ourselves                 |
-| `Observable<T>` (cold, lazy, needs `subscribe()`)           | `Promise<T>` (runs immediately, `await` it)                             |
-| `subscription.unsubscribe()` / `takeUntilDestroyed()`       | `AbortController` + `signal` passed to `fetch`                          |
-| `@Injectable({ providedIn: 'root' }) class XService`        | A module exporting functions: `api/auth.ts`, `api/tournaments.ts`, …    |
-| `private http = inject(HttpClient)`                         | `import { apiFetch } from './http'`                                     |
-| `HttpTestingController` / `provideHttpClientTesting()`      | `vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(…))`      |
-| `enum LegumesType { … }`                                    | `const LegumeType = { … } as const` + `type LegumeType = …` (see below) |
+| Angular                                                     | React (plain TypeScript)                                              |
+| ----------------------------------------------------------- | --------------------------------------------------------------------- |
+| `HttpClient` (`provideHttpClient()`)                        | Browser `fetch`, wrapped once in `api/http.ts` → `apiFetch<T>()`      |
+| `HttpInterceptorFn` (`withInterceptors([authInterceptor])`) | Inside `apiFetch`: reads the token and adds `Authorization: Bearer …` |
+| `http.get<T>(url)`                                          | `apiFetch<T>(path)`                                                   |
+| `http.post<T>(url, body, { headers })`                      | `apiFetch<T>(path, { method: 'POST', body, headers })`                |
+| `HttpErrorResponse` on 4xx/5xx                              | `ApiError` (`status`, `body`), which we throw ourselves               |
+| `Observable<T>` (cold, lazy, needs `subscribe()`)           | `Promise<T>` (runs immediately, `await` it)                           |
+| `subscription.unsubscribe()` / `takeUntilDestroyed()`       | `AbortController` + `signal` passed to `fetch`                        |
+| `@Injectable({ providedIn: 'root' }) class XService`        | A module exporting functions: `api/auth.ts`, `api/tournaments.ts`, …  |
+| `private http = inject(HttpClient)`                         | `import { apiFetch } from './http'`                                   |
+| `HttpTestingController` / `provideHttpClientTesting()`      | `vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(…))`    |
+| `enum GameType { … }`                                       | `const GameType = { … } as const` + `type GameType = …` (see below)   |
 
 ### What I learned
 
@@ -295,9 +303,8 @@ same locator style, but a real DOM instead of a simulated one.
   replace `fetch` with `vi.spyOn`. Responses are real `Response` objects (`Response.json(…)`).
   Node has no `localStorage`, so `vi.stubGlobal` provides a fake. `vi.unstubAllGlobals()`
   and `vi.restoreAllMocks()` clean up afterwards.
-- **Small cleanups while porting:** the legumes URL is no longer hardcoded
-  (`http://localhost:8080`) and uses `environment.apiUrl`. The "update tournament" POST, which
-  was inlined in a component, now lives in `api/tournaments.ts`.
+- **Small cleanup while porting:** the "update tournament" POST, which was inlined in a
+  component, now lives in `api/tournaments.ts` next to the other tournament calls.
 
 ---
 
@@ -556,3 +563,157 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
 - **Dark UI needs `color-scheme: dark`.** Without it, Chrome's autofill and native controls use
   light defaults (white input backgrounds). Autofill also ignores `background`, so a long
   `background-color` transition on `:autofill` keeps the input transparent.
+
+---
+
+## Step 14: TanStack Query (server-state cache)
+
+Built **alongside** the Context store, so both versions can be compared on the same screens:
+`/home/view` (Context) vs `/home/query/view` (TanStack). The shared UI was extracted first
+(`TournamentList`, `TournamentEditor`, `PlayersEditor`), so each `XPage` / `XPageQuery` pair now
+differs **only** in how it reads and writes data.
+
+### Angular → hand-made React → TanStack Query
+
+| Need                   | Angular                                 | Context store (Step 10)                                      | TanStack Query (Step 14)                                                              |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Global cache           | `StoreService` (`providedIn: 'root'`)   | `TournamentsProvider` holding a promise in `useState`        | `QueryClient` + `<QueryClientProvider>` in `main.tsx`                                 |
+| Identify data          | A property name (`tournaments$`)        | One hard-coded context field                                 | **Query keys** (`['tournaments', 'list']`), managed in `tournamentKeys`               |
+| Describe a fetch       | A service method returning `Observable` | `fetchTournaments()` + `handled()` (unhandled-rejection fix) | `queryOptions({ queryKey, queryFn })`, written once and reused everywhere             |
+| Read with flags        | `@if (x$ \| async; as x) … @else`       | Not built (would be `useEffect` + 3 `useState`s)             | `useQuery` → `data`, `isPending`, `isError`, `isFetching`, `refetch`                  |
+| Read with Suspense     | N/A                                     | `use(store.tournaments)` + `<AsyncBoundary>`                 | `useSuspenseQuery` + the same `<AsyncBoundary>`                                       |
+| Retry after error      | Re-subscribe                            | `refresh()` then `reset()` (order matters)                   | `useQueryErrorResetBoundary().reset` (or `refetch()` with `useQuery`)                 |
+| Derive one item        | `map(list => list.find(…))`             | `.find()` after `use()`                                      | `select: (list) => list.find(…)` (re-renders only when the selected item changes)     |
+| Write + pending/error  | `subscribe({ next, error })` + flags    | `useTransition` + `useState` error + `AbortController` ref   | `useMutation` → `mutate`, `isPending`, `isError`, `error`, `data`                     |
+| Invalidate after write | Each subscription re-fetches anyway     | Remember to call `refresh()` by hand                         | `onSuccess: () => invalidateQueries({ queryKey })`, defined once in the mutation hook |
+| Update cache in place  | `BehaviorSubject.next(…)`               | `setTournaments(p => p.then(list => …))` in a transition     | `setQueryData(key, list => …)`                                                        |
+| Cancel on leave        | `takeUntilDestroyed()`                  | `AbortController` + effect cleanup, by hand                  | Automatic: forward the `signal` TanStack gives to `queryFn`                           |
+| Inspect the state      | Angular DevTools (component tree)       | React DevTools (find the provider's state)                   | **TanStack Query Devtools**: every key, its status, data, freshness                   |
+| Test with fake data    | `{ provide: StoreService, useValue }`   | `<TournamentsContext value={fake}>`                          | `queryClient.setQueryData(key, fake)` on a fresh test client                          |
+
+### What it solves in this app
+
+- **Less code that does more.** `NewTournamentPageQuery` dropped `useTransition`, the error
+  `useState`, the `AbortController` ref and the effect cleanup. `useMutation` tracks pending,
+  error and data, and a component that unmounts mid-request just stops listening.
+- **Invalidation lives with the write, not with whoever remembers it.** In the Context version
+  each page that changes data must call `refresh()`. Here `useCreateTournament` invalidates
+  `['tournaments']` itself, so every future caller gets it for free.
+- **"Stale while revalidate" for free.** With `staleTime: 30s`, View → Edit → View costs zero
+  requests. After 30s the cached list still shows **instantly**, and a background refetch
+  updates it (`isFetching` shows "↻ refreshing…"). It also refetches when the window regains
+  focus or the network reconnects. The Context store did none of this.
+- **Deduplication.** Two components asking for the same key at the same time = one request.
+- **Retries.** Failed queries retry 3 times with exponential backoff by default (turned off in
+  tests so errors show up immediately).
+- **No `handled()` hack.** The Context store needed a no-op `.catch` so an unread rejected
+  promise wasn't reported as "unhandled". The cache owns the promise, so that problem goes away.
+
+### What I learned
+
+- **Server state ≠ client state.** The list of tournaments belongs to the server; the cache is a
+  _copy_ with a freshness date. Score edits before SAVE are _client_ state. TanStack only manages
+  the first kind, which is why `TournamentEditor` still copies `original` into `useState`, and why
+  `NewTournamentPageQuery` keeps `edited` on top of `mutation.data`.
+- **`isPending` vs `isFetching`.** `isPending` = "no data yet" (show a spinner). `isFetching` =
+  "a request is in flight", which is also true during background refetches while old data is
+  on screen. Mixing them up gives you spinners that flash on every refetch.
+- **`invalidateQueries` only refetches what's on screen.** After creating a tournament from the
+  New page, nobody is watching the list, so it's just _marked stale_. The refetch happens when
+  View mounts. Active queries would be refetched right away.
+- **`invalidateQueries` vs `setQueryData`.** Create → invalidate (I don't know the new list).
+  Save → `setQueryData` with the server's answer (I already know the new value: no extra GET).
+- **Query keys are the API.** They play the role of the service property name. A key factory
+  (`tournamentKeys.all`, `.list()`) prevents typos and lets one invalidation hit a whole family.
+- **`mutationFn: createTournament` was a bug that TypeScript caught.** TanStack calls
+  `mutationFn(variables, context)`, so `context` would have landed in the `signal` parameter.
+  Point-free style (passing a function directly) is risky when signatures have optional params.
+- **StrictMode shows 2 GETs per View visit in dev.** Because `queryFn` uses the `signal`,
+  TanStack cancels the request when StrictMode's fake unmount happens, then fetches again.
+  Production makes one request.
+- **Devtools cost nothing in production.** The package's production export renders `null`, so
+  the panel is tree-shaken out. The whole library added ~8 kB gzipped to the main bundle.
+- **The two caches don't know each other.** Creating a tournament on a `/home/query/*` page
+  doesn't refresh the Context View, and vice versa. In a real app you'd pick one, and this
+  shows why a single source of truth matters.
+- **Testing got simpler.** Seeding the cache with `setQueryData` replaces mocking a GET when the
+  test is about something else ("Edit only sends the POST"). Each test gets a fresh
+  `QueryClient`, the same way TestBed gives each test fresh providers.
+- **Would I still write the Context store?** For one list, it was a great way to learn what a cache
+  has to deal with (promise identity, retry order, transitions, unhandled rejections). For a real
+  app with many endpoints, TanStack Query handles all of that in a tested library.
+
+---
+
+## The big picture
+
+### Master table: every Angular concept used in this app, and its React equivalent
+
+| Area          | Angular                                            | React (this app)                                                                   |
+| ------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Tooling       | Angular CLI (`ng serve/build/test/lint`)           | Vite+ (`vp dev/build/test/check`): Vite, Vitest, Oxlint, Oxfmt in one package      |
+| Bootstrap     | `bootstrapApplication(App, appConfig)`             | `createRoot(el).render(<StrictMode><RouterProvider/></StrictMode>)`                |
+| Component     | `@Component` class + template + styles             | A function returning JSX + an optional `.module.css`                               |
+| Template      | `@if`, `@for … track`, `{{ }}`, pipes              | `&&` / ternary, `.map()` + `key`, `{}`, plain function calls                       |
+| Styles        | Sass + emulated encapsulation, `:host`             | CSS custom properties + CSS Modules; no host element                               |
+| Inputs        | `input()` / `input.required()`                     | Props (function parameters), typed with an interface                               |
+| Outputs       | `output()` / `EventEmitter`                        | Callback props (`onChange`, `onSave`)                                              |
+| Two-way bind  | `[(ngModel)]` (mutates the bound object)           | `value` + `onChange` that creates a **new** object; parent owns the state          |
+| Projection    | `<ng-content>`                                     | `children` prop (and more props for more "slots")                                  |
+| Local state   | `signal()`, class fields                           | `useState`                                                                         |
+| Derived state | `computed()`                                       | Compute during render (`useMemo` only if it's expensive)                           |
+| Side effects  | `effect()`, `ngOnInit`, `ngOnDestroy`              | `useEffect` + cleanup function (for external systems only)                         |
+| Mutable field | Private class field                                | `useRef` (changes don't re-render)                                                 |
+| DI: root      | `@Injectable({ providedIn: 'root' })`              | A plain ES module (modules are singletons)                                         |
+| DI: scoped    | `providers: [X]` + `inject(X)`                     | Context + Provider component + `useX()` hook                                       |
+| HTTP          | `HttpClient` + interceptors                        | `fetch` wrapped in `apiFetch()` (base URL, JSON, token, throw on non-2xx)          |
+| Async values  | `Observable` + `async` pipe / `subscribe`          | `Promise` + `use()` inside `<Suspense>` + `<ErrorBoundary>`                        |
+| Cancellation  | `unsubscribe()` / `takeUntilDestroyed()`           | `AbortController` + effect cleanup                                                 |
+| Pending UI    | Loading flags, `finalize()`                        | `useTransition` / `useActionState` → `isPending`                                   |
+| Forms         | Reactive Forms (`FormBuilder`, `Validators`)       | `<form action>` + `FormData`, or controlled inputs + plain validation functions    |
+| Routing       | `Routes[]`, `loadComponent`, `<router-outlet>`     | React Router `RouteObject[]`, `lazy`, `<Outlet/>`                                  |
+| Nav links     | `routerLink` + `routerLinkActive`                  | `<NavLink className={({ isActive }) => …}>`                                        |
+| Route params  | `ActivatedRoute`                                   | `useParams()`                                                                      |
+| Guards        | `canActivate: [authGuard]`                         | `middleware: [authMiddleware]` that throws `redirect('/login')`                    |
+| Navigation    | `inject(Router).navigate()`                        | `useNavigate()`                                                                    |
+| Environments  | `environment.ts` + `fileReplacements`              | `.env` files + `import.meta.env.VITE_*` (inlined at build time)                    |
+| Server cache  | `StoreService` + `shareReplay` / `BehaviorSubject` | Context store (by hand) or TanStack Query (`useQuery`, `useMutation`, query keys)  |
+| Unit tests    | TestBed + `ComponentFixture` + `detectChanges()`   | `render(<X/>)` in a real browser (Vitest Browser Mode) + retrying `expect.element` |
+| HTTP mocks    | `HttpTestingController`                            | `vi.spyOn(window, 'fetch')` returning real `Response` objects                      |
+| DI in tests   | `{ provide: X, useValue: fake }`                   | Wrap in `<XContext value={fake}>`                                                  |
+| Deployment    | `ng build` → nginx                                 | `npm run build` → nginx (same static-files model)                                  |
+
+### The mental-model differences that matter most
+
+1. **Re-render vs change detection.** Angular keeps a component instance alive and updates the
+   bindings that changed. React **calls your component function again** whenever its state,
+   its parent, or a context it reads changes, and diffs the JSX it returns. So component bodies must be
+   cheap and pure: no fetching, no subscriptions, no mutation during render.
+2. **Immutability is not a style choice, it's how React sees change.** `setState` compares by
+   reference (`Object.is`). Mutating an object and setting it again does nothing. Every update
+   is a new array/object (`[...list, x]`, `{ ...match, resultOne }`).
+3. **One-way data flow.** Data goes down through props, and changes go up through callbacks. The
+   component that owns the state is the only one that changes it ("lifting state up"). Angular's
+   `[(ngModel)]` on a shared object hid who was changing what. In React it's always explicit.
+4. **No DI container.** Modules give you singletons, and Context gives you scoped, swappable values.
+   Hooks (`useX()`) are how a component "injects" something.
+5. **JSX is just JavaScript.** There's no template language to learn (`@if`, pipes, `ngClass`). If you can
+   write it in TS, you can write it in JSX, and the type checker sees all of it.
+6. **Effects are an escape hatch, not a lifecycle.** Most things Angular puts in `ngOnInit`
+   (derive data, react to inputs) are just **calculations during render** in React. `useEffect`
+   is only for syncing with something outside React (timers, subscriptions, aborting requests).
+7. **Promises + Suspense replace Observables for data.** One request = one value = one Promise.
+   Loading and error states move out of the component into `<Suspense>` and `<ErrorBoundary>`
+   boundaries, much like `@if (x | async) … @else` but composable across the tree.
+8. **React is a library, so you assemble the framework.** Steps 0–13 used only `react-router`;
+   HTTP, forms, store and testing helpers were web platform APIs plus a few small functions.
+   Step 14 then added TanStack Query, once I knew exactly what it replaces.
+
+### What a "real" project would add next (deliberately left out here)
+
+- ~~**TanStack Query**~~ for caching, deduplication and automatic invalidation: done in
+  [Step 14](#step-14-tanstack-query-server-state-cache), alongside the hand-made store.
+- **React Compiler** to auto-memoise components and values, so `useMemo` / `useCallback`
+  are rarely needed by hand.
+- **Playwright Test E2E** against the real backend. Step 12 showed why: unit tests with mocked
+  responses all passed while the real `createSinglePlayers` response had a different shape.

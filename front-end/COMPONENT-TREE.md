@@ -43,7 +43,7 @@ flowchart TD
     TE --> BR2["Bracket (editable)"] --> PH2["Phase"] --> MB2["MatchBox<br/>(no state: calls onChange)"]
 
     OUT -->|"/home/new-tournament"| NP["NewTournamentPage<br/>reads: refresh<br/><b>STATE: players, tournament, error, isPending</b><br/>REF: abortController"]
-    NP --> PH3["Phase (editable)"] --> MB3["MatchBox"]
+    NP --> BR3["Bracket (editable)"] --> PH3["Phase"] --> MB3["MatchBox"]
 
     MB2 -. "onChange(match) ↑" .-> TE
     TE -. "save(draft) ↑" .-> TP
@@ -65,7 +65,7 @@ Green boxes own state. Everything else only receives props and re-renders.
 | Error caught from a child         | `ErrorBoundary`                            | its `fallback`                       | a thrown error / `reset()`           |
 | `openIndex` (accordion)           | `TournamentList`                           | itself                               | card buttons, PREV/NEXT              |
 | `draft`, `result`                 | `TournamentEditor`                         | itself → `Bracket` as props          | `MatchBox.onChange` → `replaceMatch` |
-| `players`, generated `tournament` | `NewTournamentPage`                        | itself → `Phase` as props            | form submit, `MatchBox.onChange`     |
+| `players`, generated `tournament` | `NewTournamentPage`                        | itself → `Bracket` as props          | form submit, `MatchBox.onChange`     |
 | Score inputs                      | **nobody local**: `MatchBox` is controlled | —                                    | parent through `onChange`            |
 
 ## 4. What happens when you click `[ SAVE_CHANGES ]`
@@ -104,6 +104,31 @@ sequenceDiagram
 7. `src/pages/View/ViewPage.tsx`: read `ViewPage` first (the shell), then `TournamentList`.
 8. `src/pages/EditTournament/replaceMatch.ts` → `EditTournamentPage.tsx` (`EditTournamentPage`
    shell, then `TournamentEditor`).
-9. `src/pages/NewTournament/NewTournamentPage.tsx`: only the `refresh()` line is new.
+9. `src/pages/NewTournament/NewTournamentPage.tsx`: the `refresh()` call after create, and the `Bracket` + `replaceMatch` reuse (added in Step 12).
 10. Tests last, in the same order: `replaceMatch.test.ts`, `ViewPage.test.tsx`,
     `EditTournamentPage.test.tsx`, `NewTournamentPage.test.tsx` (the fake-store `wrapper`).
+
+## 6. The TanStack Query version (Step 14, `/home/query/*`)
+
+Same leaf components, different owner of the server data: the **QueryClient cache** above the
+router instead of `TournamentsProvider` inside `HomeLayout`.
+
+```mermaid
+flowchart TD
+    QC["QueryClientProvider (main.tsx)<br/><b>CACHE: ['tournaments','list'] → Tournament[]</b>"] --> RP["RouterProvider"] --> HL["HomeLayout"]
+    HL -->|"/home/query/view"| VQ["ViewPageQuery<br/>useQuery → data / isPending / isError / isFetching"]
+    VQ --> TL["TournamentList (pure UI)"]
+    HL -->|"/home/query/editTournament/:id"| EQ["EditTournamentPageQuery<br/>AsyncBoundary (onRetry = reset)"]
+    EQ --> QTE["QueryTournamentEditor<br/>useSuspenseQuery + select · useSaveTournament"]
+    QTE --> TE["TournamentEditor<br/><b>STATE: draft, result</b>"]
+    HL -->|"/home/query/new-tournament"| NQ["NewTournamentPageQuery<br/><b>STATE: players, edited</b><br/>useCreateTournament → data / isPending / error"]
+    NQ --> PE["PlayersEditor<br/><b>STATE: playerName, playerError</b>"]
+    QC -. "useQuery / useSuspenseQuery read" .-> VQ
+    QC -. "read" .-> QTE
+    QTE -. "save → setQueryData" .-> QC
+    NQ -. "create → invalidateQueries" .-> QC
+```
+
+Reading order: `query/queryClient.ts` → `query/tournamentQueries.ts` → `main.tsx` →
+`ViewPageQuery.tsx` → `EditTournamentPageQuery.tsx` → `NewTournamentPageQuery.tsx`, then their
+`*.test.tsx` files (`query/testUtils.tsx` first).

@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { ErrorBoundary } from '../ErrorBoundary/ErrorBoundary';
 import { Loading } from '../Loading/Loading';
-import styles from './AsyncBoundary.module.css';
+import { ErrorWithRetry } from './ErrorWithRetry';
 
 interface AsyncBoundaryProps {
   loadingLabel: string;
@@ -20,19 +20,13 @@ export function AsyncBoundary({ loadingLabel, onRetry, children }: AsyncBoundary
   return (
     <ErrorBoundary
       fallback={(error, reset) => (
-        <p className={styles.error} role="alert">
-          {error instanceof Error ? error.message : 'UNKNOWN_ERROR'}
-          <button
-            className={styles.retry}
-            type="button"
-            onClick={() => {
-              onRetry();
-              reset();
-            }}
-          >
-            [ RETRY ]
-          </button>
-        </p>
+        <ErrorWithRetry
+          error={error}
+          onRetry={() => {
+            onRetry();
+            reset();
+          }}
+        />
       )}
     >
       <Suspense fallback={<Loading label={loadingLabel} />}>{children}</Suspense>

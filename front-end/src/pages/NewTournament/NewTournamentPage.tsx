@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useTransition, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { createTournament } from '../../api/tournaments';
 import { CommandLine } from '../../components/CommandLine/CommandLine';
 import { Bracket } from '../../components/Bracket/Bracket';
@@ -7,14 +7,11 @@ import type { NewTournament } from '../../models/NewTournament';
 import { useTournaments } from '../../store/tournamentsContext';
 import { replaceMatch } from '../EditTournament/replaceMatch';
 import styles from './NewTournamentPage.module.css';
-
-const GAME_TYPE = 'POOL';
-const DEFAULT_PLAYERS = ['Nuno', 'Andre', 'Florin', 'Francisco', 'Tiago', 'Ze', 'Luis', 'Daniel'];
+import { DEFAULT_PLAYERS, GAME_TYPE } from './defaults';
+import { PlayersEditor } from './PlayersEditor';
 
 export function NewTournamentPage() {
   const [players, setPlayers] = useState<string[]>(DEFAULT_PLAYERS);
-  const [playerName, setPlayerName] = useState('');
-  const [playerError, setPlayerError] = useState<string | null>(null);
   const [tournament, setTournament] = useState<NewTournament | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -25,20 +22,6 @@ export function NewTournamentPage() {
 
   // `ngOnDestroy` + `unsubscribe()`: the function returned by an effect runs on unmount.
   useEffect(() => () => abortRef.current?.abort(), []);
-
-  // A <form> gives "Enter adds a player" for free: no `(keyup.enter)` needed.
-  function handleAddPlayer(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = playerName.trim();
-    if (!name) return;
-    if (players.includes(name)) {
-      setPlayerError('PLAYER_ALREADY_ADDED');
-      return;
-    }
-    setPlayers([...players, name]); // new array, never `players.push(name)`
-    setPlayerName('');
-    setPlayerError(null);
-  }
 
   function handleGenerate() {
     abortRef.current?.abort(); // cancel a previous in-flight request (like switchMap)
@@ -70,42 +53,7 @@ export function NewTournamentPage() {
     <div className={styles.page}>
       <CommandLine cmd="create" args={`--type ${GAME_TYPE}`} />
 
-      <section className={styles.section}>
-        <h3 className={styles.sectionLabel}>// ADD PLAYERS</h3>
-        <form className={styles.playerForm} onSubmit={handleAddPlayer}>
-          <span className={styles.inputPrefix} aria-hidden="true">
-            ▶
-          </span>
-          <input
-            className={styles.input}
-            type="text"
-            placeholder="player name"
-            aria-label="player name"
-            value={playerName}
-            onChange={(event) => setPlayerName(event.target.value)}
-          />
-          <button className={styles.inlineButton} type="submit">
-            [ ADD ]
-          </button>
-        </form>
-        {playerError && (
-          <p className={styles.error} role="alert">
-            {playerError}
-          </p>
-        )}
-
-        {players.length > 0 && (
-          <ul className={styles.playerList} aria-label="players">
-            {players.map((player, index) => (
-              // Names are unique (enforced above), so they make a stable key.
-              <li key={player} className={styles.playerTag}>
-                <span className={styles.playerIndex}>{String(index + 1).padStart(2, '0')}</span>
-                <span>{player}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <PlayersEditor players={players} onPlayersChange={setPlayers} />
 
       <div className={styles.actions}>
         <button

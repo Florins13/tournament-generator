@@ -7,7 +7,7 @@ applyTo: "front-end/**/*.{ts,tsx}"
 ## Stack & Constraints
 
 - **React 19** with function components and hooks only (no class components, except `ErrorBoundary`).
-- **Runtime dependencies are limited** to `react`, `react-dom` and `react-router`. Do not add state, form, data-fetching or UI libraries (no Redux, TanStack Query, axios, Formik, MUI…).
+- **Runtime dependencies are limited** to `react`, `react-dom`, `react-router` and `@tanstack/react-query` (+ its devtools). Do not add other state, form, data-fetching or UI libraries (no Redux, axios, Formik, MUI…).
 - Toolchain is **Vite+** (`vp`): `vp dev`, `vp check` (Oxfmt + Oxlint + type-check), `vp test` (Vitest), `npm run build`.
 - Import test APIs from `vite-plus/test`, not from `vitest`.
 
@@ -21,7 +21,8 @@ src/
   config/       # env access (import.meta.env.VITE_*)
   layouts/      # route layouts that render <Outlet />
   models/       # TypeScript interfaces mirroring backend DTOs
-  pages/        # route-level components
+  pages/        # route-level components (`XPage` = Context version, `XPageQuery` = TanStack Query version)
+  query/        # TanStack Query: createQueryClient, query keys/options, mutation hooks, test utils
   router/       # route config (createRoutes) + router instance
   store/        # Context + Provider + custom hook for shared state
 ```
@@ -68,6 +69,16 @@ src/
 - API modules export plain async functions that accept an optional `AbortSignal`.
 - Read promises with `use(promise)` inside `<Suspense>` + `<ErrorBoundary>` (see `AsyncBoundary`). Create the promise outside render (in state/context), never inline in render.
 - After a mutation, invalidate shared data explicitly (e.g. call `refresh()` from the store).
+
+## Server State (TanStack Query)
+
+- Define each query once with `queryOptions({ queryKey, queryFn })` in `src/query/`, and keep keys in a key factory (`tournamentKeys`). Never inline string keys in components.
+- Forward TanStack's `signal` to the API function: `queryFn: ({ signal }) => getTournaments(signal)`.
+- Wrap API functions in arrows for `mutationFn` (TanStack passes `(variables, context)`).
+- Put cache side effects (`invalidateQueries`, `setQueryData`) in the mutation hook's `onSuccess`, not in components.
+- `useQuery` + `isPending` / `isError` for inline states; `useSuspenseQuery` inside `<AsyncBoundary>` with `onRetry` = `useQueryErrorResetBoundary().reset`.
+- Server data stays in the cache; copy it into `useState` only for local edits (drafts).
+- Tests: render with `renderWithQuery` (fresh client, `retry: false`); seed the cache with `setQueryData` instead of mocking a GET when the test is about something else.
 
 ## Routing (`react-router`)
 

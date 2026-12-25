@@ -2,7 +2,8 @@
 
 React 19 + TypeScript single-page app for the tournament generator, built with
 [Vite+](https://viteplus.dev) (`vp`: Vite, Vitest, Oxlint and Oxfmt in one toolchain).
-Runtime dependencies: `react`, `react-dom` and `react-router`.
+Runtime dependencies: `react`, `react-dom`, `react-router` and `@tanstack/react-query`
+(+ `@tanstack/react-query-devtools`, which is dropped from production builds).
 
 > Migrated from Angular 21. See [`LEARNINGS.md`](./LEARNINGS.md) for the Angular → React
 > comparison and [`COMPONENT-TREE.md`](./COMPONENT-TREE.md) for the component and state diagram.
@@ -42,9 +43,11 @@ src/
   components/   reusable UI (Header, Nav, MatchBox, Phase, Bracket, AsyncBoundary, …)
   layouts/      HomeLayout (nav + header + <Outlet/>)
   models/       TypeScript interfaces shared with the back-end
-  pages/        one folder per route (Login, Register, NewTournament, View, EditTournament)
+  pages/        one folder per route (Login, Register, NewTournament, View, EditTournament);
+                `*PageQuery.tsx` = the TanStack Query version, served under /home/query/*
+  query/        TanStack Query: client factory, query keys/options, mutation hooks, test utils
   router/       route config (createRoutes) + router instance
-  store/        TournamentsContext + TournamentsProvider (shared tournament list)
+  store/        TournamentsContext + TournamentsProvider (hand-made shared tournament list)
 ```
 
 Tests live next to the code: `*.test.ts` runs in Node, `*.test.tsx` runs in a real browser
