@@ -57,11 +57,16 @@ src/
 - Custom hooks start with `use` and live next to the feature that owns them.
 - Follow the Rules of Hooks: only call hooks at the top level of components or custom hooks.
 
+## React Compiler
+
+- The React Compiler is enabled (see `vite.config.ts`). Do **not** add `useMemo`, `useCallback` or `memo()` for performance; write plain values and functions. Use them only as an escape hatch when an identity must be stable for an effect dependency.
+- Keep components and hooks pure so the compiler can optimise them: no mutating props/state, no reading `ref.current` or calling impure functions (`Math.random`, `Date.now`) during render. Oxlint's `react/*` compiler rules enforce this.
+
 ## Shared State (Context)
 
 - Shared state = `createContext` + a `<XProvider>` component + a `useX()` hook that throws outside the provider.
 - Keep the context/hook (`tournamentsContext.ts`) and the provider component (`TournamentsProvider.tsx`) in **separate files** so Fast Refresh works (`react/only-export-components`).
-- Memoise the provided value with `useMemo` so consumers do not re-render needlessly.
+- Provide a plain object; the React Compiler memoises it (no `useMemo` needed).
 
 ## Data Fetching
 

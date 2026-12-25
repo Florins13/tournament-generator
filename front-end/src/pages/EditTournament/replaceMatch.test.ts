@@ -38,6 +38,7 @@ describe('replaceMatch', () => {
   it('keeps unchanged phases and matches by reference', () => {
     const result = replaceMatch(tournament, { ...match(3), complete: true });
 
+    expect(result.phases[0]).toBe(tournament.phases[0]);
     expect(result.phases[0].matches[0]).toBe(tournament.phases[0].matches[0]);
     expect(result.phases[1].matches[0].complete).toBe(true);
   });

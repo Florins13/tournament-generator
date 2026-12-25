@@ -493,7 +493,8 @@ React has **no forms module**. There are two idiomatic ways, and I used one per 
   works. That's why there are `tournamentsContext.ts` (context + hook) and
   `TournamentsProvider.tsx`.
 - **`useMemo` on the Provider's value** keeps the same object between renders, so consumers
-  don't re-render just because the Provider did.
+  don't re-render just because the Provider did. (Removed in
+  [Step 15](#step-15-react-compiler-automatic-memoisation): the React Compiler does it.)
 - **`use(promise)` + `<Suspense>` replaces the `async` pipe.** The component reads the promise as
   if it were already resolved. While it's pending, React shows the nearest Suspense
   `fallback`. If it rejects, the nearest ErrorBoundary renders instead. The loading and error UI
@@ -643,6 +644,72 @@ differs **only** in how it reads and writes data.
   has to deal with (promise identity, retry order, transitions, unhandled rejections). For a real
   app with many endpoints, TanStack Query handles all of that in a tested library.
 
+## Step 15: React Compiler (automatic memoisation)
+
+React re-renders a component whenever its parent re-renders, even with the same props. Until now
+the fix was manual: `useMemo` for values, `useCallback` for functions, `memo()` for components,
+each with a dependency array to keep correct. The **React Compiler** (1.0, stable) does this at
+**build time**: it analyses each component and hook and caches every JSX element, object and
+callback, recomputing a piece only when the values it depends on change.
+
+Setup: `@vitejs/plugin-react` still handles JSX and Fast Refresh (with Oxc), and
+`@rolldown/plugin-babel` runs one extra Babel pass with `reactCompilerPreset()`, the official
+compiler. No application code imports anything.
+
+### Angular → React mapping
+
+| Need                        | Angular                                            | React before (manual)          | React Compiler (Step 15)                                     |
+| --------------------------- | -------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| Skip work when inputs match | `ChangeDetectionStrategy.OnPush`                   | `memo(Component)`              | Automatic: unchanged JSX is reused, so the child is skipped  |
+| Cache a derived value       | `computed()` (tracks its own dependencies)         | `useMemo(() => …, [deps])`     | Plain `const x = …` in the body                              |
+| Stable callback identity    | Methods on the class instance never change         | `useCallback(fn, [deps])`      | Plain `const onX = () => …`                                  |
+| Stable provided object      | A service instance is created once                 | `useMemo` on the Context value | Plain object literal (removed from `TournamentsProvider`)    |
+| Pure template expressions   | Pure pipes                                         | Developer discipline           | Compiler assumes purity; Oxlint's `react/*` rules enforce it |
+| Where it happens            | At runtime (signals graph / zone change detection) | At runtime, written by hand    | At **build time**: code is rewritten with a cache array `$`  |
+
+### What I learned
+
+- **It's a compiler, not a library.** Look at a built chunk: components start with
+  e.g. `const $ = _c(7)` (a cache with 7 slots, from `react/compiler-runtime`) and code like
+  `if ($[0] !== tournaments) { … $[0] = tournaments; $[1] = store } else store = $[1]`. That's
+  `useMemo` written for every value, with dependencies that can't be wrong. It's closer to
+  Angular's AOT template compiler than to anything in the React runtime.
+- **The rules of React become requirements.** The compiler assumes components are pure: same
+  props/state → same JSX, no mutating props, no reading `ref.current` or calling `Math.random()`
+  during render. Code that breaks a rule isn't optimised (the compiler "bails out" for that
+  function and leaves it as it was), so nothing breaks, it just stays slow.
+- **The lint rules tell me when that happens.** The compiler's checks exist as lint rules
+  (`react/purity`, `react/refs`, `react/immutability`, `react/set-state-in-render`, …). In
+  ESLint they come from `eslint-plugin-react-hooks`; Oxlint implements them **natively in Rust**,
+  so I enabled them as errors in `vite.config.ts` instead of adding the ESLint plugin.
+- **This app was already compiler-ready.** A Babel report over `src/` showed all 29 components
+  and hooks compiled, zero bail-outs (the class `ErrorBoundary` is skipped: the compiler only
+  handles function components and hooks). Steps 8–10 (immutable updates, lifting state up, no
+  mutation of `MatchBox` props) were exactly what the compiler needs.
+- **The only manual memoisation went away.** `useMemo` around the Context value in
+  `TournamentsProvider` is now a plain object; the compiler caches it on `tournaments`. For new
+  code, write plain values and functions and only reach for `useMemo` / `useCallback` as an
+  escape hatch (e.g. a value used as an effect dependency that must keep its identity).
+- **It costs something.** The JS grew by 9.5 kB (+3.9 kB gzipped) because of the cache code,
+  and the production build went from ~0.1 s to ~0.7–0.9 s because Babel is slower than Oxc.
+  `@vitejs/plugin-react` also has an experimental Rust port (`react({ compiler: true })`) that
+  would remove most of the build cost.
+- **The compiler only skips what looks unchanged, so structural sharing matters.** I measured
+  renders after typing one score in Edit (2 phases, 3 matches). Before, `replaceMatch` created a
+  new object for _every_ phase, so even with the compiler everything re-rendered. I changed it
+  to reuse phases that don't contain the edited match:
+
+  | After typing a score in match 1   | Without compiler | With compiler                                     |
+  | --------------------------------- | ---------------- | ------------------------------------------------- |
+  | `Phase` (both)                    | re-render        | re-render (cheap: returns cached JSX for phase 2) |
+  | `MatchBox` 1 and 2 (edited phase) | re-render        | re-render (their phase's `matches` array is new)  |
+  | `MatchBox` 3 (untouched phase)    | **re-renders**   | **skipped**                                       |
+
+  Same rule as Angular `OnPush`: it only helps if unchanged data keeps the same reference.
+
+- **How to see it working:** React DevTools marks compiled components with a **Memo ✨** badge,
+  and its Profiler ("Highlight updates when components render") shows which ones were skipped.
+
 ---
 
 ## The big picture
@@ -661,7 +728,8 @@ differs **only** in how it reads and writes data.
 | Two-way bind  | `[(ngModel)]` (mutates the bound object)           | `value` + `onChange` that creates a **new** object; parent owns the state          |
 | Projection    | `<ng-content>`                                     | `children` prop (and more props for more "slots")                                  |
 | Local state   | `signal()`, class fields                           | `useState`                                                                         |
-| Derived state | `computed()`                                       | Compute during render (`useMemo` only if it's expensive)                           |
+| Derived state | `computed()`                                       | Compute during render (the React Compiler caches it; no `useMemo` by hand)         |
+| Skip renders  | `OnPush`, pure pipes                               | React Compiler (build time) memoises components, values and callbacks              |
 | Side effects  | `effect()`, `ngOnInit`, `ngOnDestroy`              | `useEffect` + cleanup function (for external systems only)                         |
 | Mutable field | Private class field                                | `useRef` (changes don't re-render)                                                 |
 | DI: root      | `@Injectable({ providedIn: 'root' })`              | A plain ES module (modules are singletons)                                         |
@@ -707,13 +775,14 @@ differs **only** in how it reads and writes data.
    boundaries, much like `@if (x | async) … @else` but composable across the tree.
 8. **React is a library, so you assemble the framework.** Steps 0–13 used only `react-router`;
    HTTP, forms, store and testing helpers were web platform APIs plus a few small functions.
-   Step 14 then added TanStack Query, once I knew exactly what it replaces.
+   Step 14 then added TanStack Query, once I knew exactly what it replaces, and Step 15 the
+   React Compiler (a build step, not a runtime dependency).
 
 ### What a "real" project would add next (deliberately left out here)
 
 - ~~**TanStack Query**~~ for caching, deduplication and automatic invalidation: done in
   [Step 14](#step-14-tanstack-query-server-state-cache), alongside the hand-made store.
-- **React Compiler** to auto-memoise components and values, so `useMemo` / `useCallback`
-  are rarely needed by hand.
+- ~~**React Compiler**~~ to auto-memoise components and values: done in
+  [Step 15](#step-15-react-compiler-automatic-memoisation).
 - **Playwright Test E2E** against the real backend. Step 12 showed why: unit tests with mocked
   responses all passed while the real `createSinglePlayers` response had a different shape.

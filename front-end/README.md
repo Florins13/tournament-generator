@@ -4,6 +4,8 @@ React 19 + TypeScript single-page app for the tournament generator, built with
 [Vite+](https://viteplus.dev) (`vp`: Vite, Vitest, Oxlint and Oxfmt in one toolchain).
 Runtime dependencies: `react`, `react-dom`, `react-router` and `@tanstack/react-query`
 (+ `@tanstack/react-query-devtools`, which is dropped from production builds).
+The [React Compiler](https://react.dev/learn/react-compiler) runs at build time (Babel pass via
+`@rolldown/plugin-babel` + `babel-plugin-react-compiler`) and memoises components automatically.
 
 > Migrated from Angular 21. See [`LEARNINGS.md`](./LEARNINGS.md) for the Angular → React
 > comparison and [`COMPONENT-TREE.md`](./COMPONENT-TREE.md) for the component and state diagram.
